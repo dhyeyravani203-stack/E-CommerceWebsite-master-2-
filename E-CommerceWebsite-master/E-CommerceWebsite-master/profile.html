@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | ShopLane</title>
+    <link rel="icon" href="https://yt3.ggpht.com/a/AGF-l78km1YyNXmF0r3-0CycCA0HLA_i6zYn_8NZEg=s900-c-k-c0xffffffff-no-rj-mo">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/profile.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .profile-image {
+            background: linear-gradient(180deg, #fbfefe 0%, #f5f9f9 100%);
+            border-right: 1px solid #ececec;
+            padding: 36px 22px 28px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+        }
+        .profile-image #profileAvatarIcon {
+            font-size: 52px;
+            color: rgb(3,122,122);
+            margin-bottom: 0;
+        }
+        .profile-stats {
+            width: 100%;
+            margin-top: 12px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 0;
+            min-height: 76px;
+            padding: 10px 8px;
+            background: linear-gradient(180deg, #ffffff 0%, #f4fbfb 100%);
+            border: 1px solid #dfece9;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(11, 64, 64, 0.04);
+            text-align: center;
+        }
+        .stat:last-child { grid-column: 1 / -1; min-height: 58px; flex-direction: row; }
+        .stat span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #5d6e6e;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .stat span i,
+        .stat span svg {
+            font-size: 12px;
+            width: 12px;
+            height: 12px;
+        }
+        .stat strong {
+            color: rgb(3,122,122);
+            font-weight: 800;
+            font-size: 20px;
+            line-height: 1.1;
+        }
+        .toast {
+            position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: #1e8449; color: #fff; padding: 12px 24px; border-radius: 8px;
+            font-size: 14px; z-index: 9999; opacity: 0; transition: opacity 0.3s, transform 0.3s;
+            display: flex; align-items: center; gap: 8px; pointer-events: none;
+        }
+        .toast.error { background: #c0392b; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* Change Password Modal */
+        #pwModal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.45); z-index: 10000;
+            align-items: center; justify-content: center;
+        }
+        #pwModal.open { display: flex; }
+        #pwModalBox {
+            background: #fff; border-radius: 14px; padding: 32px 28px;
+            width: 100%; max-width: 420px; box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+        }
+        #pwModalBox h3 { margin: 0 0 20px; font-size: 18px; display:flex; align-items:center; gap:8px; }
+
+        /* Tabs */
+        .pw-tabs { display:flex; gap:0; margin-bottom:22px; border-radius:8px; overflow:hidden; border:1px solid #e0e0e0; }
+        .pw-tab {
+            flex:1; padding:10px; text-align:center; font-size:13.5px; font-weight:600;
+            cursor:pointer; background:#f8f8f8; color:#666; border:none; font-family:inherit;
+            transition: background 0.2s, color 0.2s;
+        }
+        .pw-tab.active { background:var(--color-primary); color:#fff; }
+        .pw-tab:first-child { border-right:1px solid #e0e0e0; }
+
+        /* Panels */
+        .pw-panel { display:none; }
+        .pw-panel.active { display:block; }
+
+        #pwModalBox .pw-row { margin-bottom: 14px; }
+        #pwModalBox .pw-row label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color:#444; }
+        #pwModalBox .pw-row input {
+            width: 100%; padding: 10px 14px; border: 1px solid #ddd;
+            border-radius: 8px; font-size: 14px; box-sizing: border-box; font-family:inherit;
+        }
+        #pwModalBox .pw-row input:focus { border-color: var(--color-primary); outline: none; box-shadow:0 0 0 2px rgba(3,122,122,0.1); }
+        #pwModalBox .pw-error {
+            color: #c0392b; font-size: 13px; background: #fdecea;
+            border-radius: 6px; padding: 8px 12px; margin-bottom: 14px; display: none;
+            align-items:center; gap:6px;
+        }
+        #pwModalBox .pw-error.visible { display: flex; }
+        #pwModalBox .pw-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+        #pwModalBox .pw-btns button {
+            padding: 9px 20px; border-radius: 8px; border: none;
+            font-size: 14px; cursor: pointer; font-family: inherit; font-weight:600;
+        }
+        .pw-cancel-btn { background: #f0f0f0; color: #333; }
+        .pw-save-btn   { background: var(--color-primary); color: #fff; }
+        .pw-save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* OTP section */
+        .otp-mobile-display {
+            background:#f0fafa; border:1px solid #b2dfdb; border-radius:8px;
+            padding:12px 16px; font-size:14px; color:#00695c;
+            display:flex; align-items:center; gap:10px; margin-bottom:16px;
+        }
+        .otp-mobile-display i { font-size:18px; }
+        .otp-send-row { display:flex; gap:10px; margin-bottom:14px; }
+        .otp-send-row input { flex:1; }
+        #sendOtpBtn {
+            padding:10px 16px; background:var(--color-primary); color:#fff;
+            border:none; border-radius:8px; font-size:13.5px; font-weight:600;
+            cursor:pointer; white-space:nowrap; font-family:inherit;
+            transition: background 0.2s;
+        }
+        #sendOtpBtn:disabled { opacity:0.6; cursor:not-allowed; }
+        .otp-timer { font-size:12.5px; color:#888; text-align:right; margin-top:-8px; margin-bottom:10px; min-height:18px; }
+        .otp-hint {
+            background:#fff8e1; border:1px solid #ffe082; border-radius:8px;
+            padding:10px 14px; font-size:13px; color:#795548;
+            display:none; align-items:center; gap:8px; margin-bottom:14px;
+        }
+        .otp-hint.visible { display:flex; }
+        .otp-hint strong { font-size:20px; letter-spacing:4px; color:#e65100; }
+
+        .avatar-wrap {
+            position: relative; width: 96px; height: 96px; margin: 0 auto 10px;
+            border-radius: 50%; overflow: hidden; background: #edf7f7; border: 3px solid #dfeef0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .avatar-wrap img {
+            width: 100%; height: 100%; object-fit: cover; display: none;
+        }
+        .avatar-wrap i {
+            font-size: 52px; color: var(--color-primary); opacity: 0.9;
+        }
+        .avatar-actions {
+            display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 8px;
+            margin-top: 4px; flex-wrap: wrap;
+        }
+        .avatar-input {
+            display: none;
+        }
+        .avatar-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 5px; min-height: 28px; padding: 5px 8px; border-radius: 7px; border: 1px solid rgba(8, 121, 121, 0.2);
+            width: auto;
+            background: linear-gradient(135deg, #ffffff 0%, #edf9f9 100%);
+            color: var(--color-primary); font-size: 10px; font-weight: 700; cursor: pointer;
+            transition: all 0.25s ease; font-family: inherit; box-shadow: 0 4px 10px rgba(12, 94, 94, 0.06);
+            line-height: 1; white-space: nowrap;
+        }
+        .profile-image .avatar-actions .avatar-btn {
+            width: auto;
+            min-height: 28px;
+            padding: 5px 8px;
+        }
+        .profile-image .avatar-actions .avatar-btn i {
+            width: auto;
+            height: auto;
+            margin: 0;
+            color: inherit;
+            font-size: 11px;
+            line-height: 1;
+        }
+        .avatar-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 14px rgba(12, 94, 94, 0.10);
+            background: linear-gradient(135deg, #f7ffff 0%, #e6f9f8 100%);
+        }
+        .avatar-reset {
+            border-color: rgba(24, 24, 24, 0.08); color: #4c4c4c; background: linear-gradient(135deg, #ffffff 0%, #f3f3f3 100%);
+        }
+        .avatar-reset:hover {
+            box-shadow: 0 10px 18px rgba(0,0,0,0.08);
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+        }
+        .avatar-url-row {
+            margin-top: 8px; width: 100%;
+        }
+        .avatar-url-row input {
+            width: 100%; box-sizing: border-box; border: 1px solid #dde3e3; border-radius: 10px;
+            padding: 8px 10px; font-size: 12px; font-family: inherit; background: #fbfdfd;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .avatar-url-row input:focus {
+            border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(8, 121, 121, 0.08); outline: none;
+        }
+
+        .address-picker {
+            margin-top: 10px; border: 1px solid #e4e9ea; border-radius: 18px; background: linear-gradient(180deg, #ffffff 0%, #f9ffff 100%); padding: 16px; box-shadow: 0 10px 30px rgba(18, 57, 57, 0.04);
+        }
+        .map-search {
+            display: flex; gap: 10px; margin-bottom: 14px;
+        }
+        .map-search input {
+            flex: 1; min-height: 46px; border: 1px solid #dfe7e7; border-radius: 12px; padding: 0 14px; font-size: 14px; background: #fff; font-family: inherit;
+        }
+        .map-search input:focus {
+            outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(3, 122, 122, 0.08);
+        }
+        .map-search button {
+            min-width: 94px; min-height: 38px; padding: 0 12px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--color-primary) 0%, #0a8a8a 100%); color: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 10px 18px rgba(3,122,122,0.14); font-size: 12px;
+        }
+        .map-search button:hover {
+            transform: translateY(-1px); box-shadow: 0 12px 20px rgba(3,122,122,0.18);
+        }
+        .save-location-btn {
+            min-width: 120px; min-height: 38px; padding: 0 12px; border: 1px solid rgba(3,122,122,0.15); border-radius: 10px; background: #fff; color: var(--color-primary); font-weight: 700; cursor: pointer; font-size: 12px; box-shadow: 0 5px 12px rgba(3,122,122,0.05);
+        }
+        .save-location-btn:hover {
+            background: #f2fbfb; transform: translateY(-1px);
+        }
+        .map-preview {
+            position: relative; overflow: hidden; border-radius: 14px; border: 1px solid #dfe9e9; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45);
+        }
+        .map-preview iframe {
+            width: 100%; height: 220px; border: 0; display: block; background: #eef7f7;
+        }
+        .map-hint {
+            margin-top: 10px; color: #5d7171; font-size: 12px; display: flex; align-items: center; gap: 7px;
+        }
+        .saved-address-box {
+            margin-top: 12px; padding: 12px; border: 1px solid #dfe9e9; border-radius: 12px; background: #f8fdfd;
+        }
+        .saved-address-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px;
+        }
+        .saved-address-head strong { color: #354f4f; font-size: 13px; }
+        input.saved-address-text {
+            width: 100%; padding: 10px 12px; border: 1px solid #dfe7e7; border-radius: 8px;
+            background: #f1f5f5; color: #455; font: inherit; font-size: 14px;
+        }
+        .change-location-btn {
+            border: 0; padding: 4px 0; background: transparent; color: var(--color-primary);
+            font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .change-location-btn:hover { background: transparent; text-decoration: underline; }
+        @media (max-width: 560px) {
+            .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .avatar-actions .avatar-btn { width: auto; }
+            .saved-address-head button { width: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="siteHeader"></div>
+
+<div class="container">
+
+    <div class="page-header">
+        <div class="breadcrumb">
+            <a href="index.html">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="dashboard.html">Dashboard</a>
+            <i class="fas fa-chevron-right"></i>
+            My Profile
+        </div>
+        <h1><i class="fas fa-user"></i> My Profile</h1>
+        <p class="subtitle">View and update your personal information.</p>
+    </div>
+
+    <div class="profile-card">
+
+        <!-- LEFT PANEL -->
+        <div class="profile-image">
+            <div class="avatar-wrap" id="profileAvatarWrap">
+                <img id="profileAvatarImage" alt="Profile image" />
+                <i id="profileAvatarIcon" class="fa-solid fa-circle-user"></i>
+            </div>
+            <div class="avatar-actions">
+                <label for="profileAvatarInput" class="avatar-btn"><i class="fas fa-upload"></i> Upload photo</label>
+                <input type="file" id="profileAvatarInput" class="avatar-input" accept="image/*" />
+                <button type="button" id="removeAvatarBtn" class="avatar-btn avatar-reset">
+                    <i class="fas fa-trash"></i> Remove
+                </button>
+            </div>
+            <div class="avatar-url-row">
+                <input type="url" id="profileAvatarUrl" placeholder="Or paste image URL" />
+            </div>
+            <h2 id="profileSidebarName">—</h2>
+            <p class="role">Premium Customer</p>
+            <div class="profile-stats">
+                <div class="stat">
+                    <span><i class="fas fa-box"></i> Orders</span>
+                    <strong id="profileOrderCount">0</strong>
+                </div>
+                <div class="stat">
+                    <span><i class="fas fa-heart"></i> Wishlist</span>
+                    <strong id="profileWishlistCount">0</strong>
+                </div>
+                <div class="stat">
+                    <span><i class="fas fa-star"></i> Points</span>
+                    <strong id="profileRewardsPoints">0</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="profile-info">
+            <h3>Personal Information</h3>
+            <p class="subtitle">Update your details below and save.</p>
+
+            <div class="two-column">
+                <div class="row">
+                    <label><i class="fas fa-user"></i> Full Name</label>
+                    <input type="text" id="profileName" placeholder="Full Name">
+                </div>
+                <div class="row">
+                    <label><i class="fas fa-envelope"></i> Email Address</label>
+                    <input type="email" id="profileEmail" placeholder="Email" readonly
+                        style="background:#f5f5f5; cursor:not-allowed;" title="Email cannot be changed">
+                </div>
+            </div>
+
+            <div class="two-column">
+                <div class="row">
+                    <label><i class="fas fa-phone"></i> Mobile Number</label>
+                    <input type="tel" id="profileMobile" placeholder="10-digit mobile number" maxlength="10"
+                        inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel">
+                </div>
+                <div class="row">
+                    <label><i class="fas fa-birthday-cake"></i> Date of Birth</label>
+                    <input type="date" id="profileDob">
+                </div>
+            </div>
+
+            <div class="row">
+                <label><i class="fas fa-map-marker-alt"></i> Address</label>
+                <div class="address-picker">
+                    <div class="map-search">
+                        <input type="text" id="mapLocationSearch" placeholder="Search city, landmark, or full address" autocomplete="off">
+                        <button type="button" id="saveLocationBtn"><i class="fas fa-save"></i> Save</button>
+                    </div>
+                    <div class="map-preview">
+                        <iframe id="addressMapFrame" src="https://www.google.com/maps?q=Surat%2C%20Gujarat&z=12&output=embed" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" title="Address map preview"></iframe>
+                    </div>
+                    <div class="map-hint"><i class="fas fa-map-pin"></i> Select or search an address to fill your profile location.</div>
+                </div>
+                <textarea id="profileAddress" rows="3" placeholder="Your address…" style="margin-top: 14px;"></textarea>
+
+                <div class="saved-address-box" id="savedAddressBox">
+                    <div class="saved-address-head">
+                        <strong>Saved Address</strong>
+                        <button type="button" id="changeLocationBtn" class="change-location-btn">Change Location</button>
+                    </div>
+                    <input type="text" class="saved-address-text" id="savedAddressText"
+                        value="No saved location yet." readonly aria-label="Saved location">
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button type="button" id="saveProfileBtn">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <button type="button" class="password" id="changePasswordBtn">
+                    <i class="fas fa-lock"></i> Change Password
+                </button>
+            </div>
+
+            <a href="dashboard.html" class="back"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        </div>
+
+    </div>
+</div>
+
+<div id="siteFooter"></div>
+
+<!-- Change Password Modal -->
+<div id="pwModal">
+    <div id="pwModalBox">
+        <h3><i class="fas fa-lock"></i> Change Password</h3>
+
+        <!-- Tabs -->
+        <div class="pw-tabs">
+            <button class="pw-tab active" id="tabCurrentPw" onclick="switchPwTab('current')">
+                <i class="fas fa-key"></i> Current Password
+            </button>
+            <button class="pw-tab" id="tabOtp" onclick="switchPwTab('otp')">
+                <i class="fas fa-envelope"></i> OTP via Email
+            </button>
+        </div>
+
+        <!-- Error -->
+        <div class="pw-error" id="pwError">
+            <i class="fas fa-circle-exclamation"></i>
+            <span id="pwErrorText"></span>
+        </div>
+
+        <!-- Panel 1: Current Password -->
+        <div class="pw-panel active" id="panelCurrentPw">
+            <div class="pw-row">
+                <label>Current Password</label>
+                <input type="password" id="pwOld" placeholder="Enter current password">
+            </div>
+            <div class="pw-row">
+                <label>New Password</label>
+                <input type="password" id="pwNew" placeholder="Min 6 characters">
+            </div>
+            <div class="pw-row">
+                <label>Confirm New Password</label>
+                <input type="password" id="pwConfirm" placeholder="Repeat new password">
+            </div>
+            <div class="pw-btns">
+                <button class="pw-cancel-btn" id="pwCancelBtn1">Cancel</button>
+                <button class="pw-save-btn" id="pwSaveBtn1">Update Password</button>
+            </div>
+        </div>
+
+        <!-- Panel 2: OTP via Mobile -->
+        <div class="pw-panel" id="panelOtp">
+            <div class="otp-mobile-display">
+                <i class="fas fa-envelope"></i>
+                <span>OTP will be sent to: <strong id="otpMobileDisplay">—</strong></span>
+            </div>
+
+            <!-- Step 1: enter OTP -->
+            <div id="otpStep1">
+                <div class="otp-send-row">
+                    <input type="text" id="otpInput" placeholder="Enter 6-digit OTP" maxlength="6"
+                        pattern="[0-9]*" inputmode="numeric" disabled>
+                    <button id="sendOtpBtn">Send OTP</button>
+                </div>
+                <div class="otp-timer" id="otpTimer"></div>
+                <!-- Simulated OTP hint (shown after sending) -->
+                <div class="otp-hint" id="otpHint">
+                    <i class="fas fa-sms"></i>
+                    <span>Simulated SMS: Your OTP is <strong id="otpCode"></strong></span>
+                </div>
+            </div>
+
+            <!-- Step 2: new password (shown after OTP verified) -->
+            <div id="otpStep2" style="display:none;">
+                <div class="pw-row">
+                    <label>New Password</label>
+                    <input type="password" id="pwNewOtp" placeholder="Min 6 characters">
+                </div>
+                <div class="pw-row">
+                    <label>Confirm New Password</label>
+                    <input type="password" id="pwConfirmOtp" placeholder="Repeat new password">
+                </div>
+            </div>
+
+            <div class="pw-btns">
+                <button class="pw-cancel-btn" id="pwCancelBtn2">Cancel</button>
+                <button class="pw-save-btn" id="otpVerifyBtn">Verify OTP</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="js/auth.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/fragments.js"></script>
+<script>
+/* ---- Tab switcher (global so onclick works) ---- */
+function switchPwTab(tab) {
+    document.getElementById('tabCurrentPw').classList.toggle('active', tab === 'current');
+    document.getElementById('tabOtp').classList.toggle('active', tab === 'otp');
+    document.getElementById('panelCurrentPw').classList.toggle('active', tab === 'current');
+    document.getElementById('panelOtp').classList.toggle('active', tab === 'otp');
+    hidePwError();
+}
+
+function hidePwError() {
+    document.getElementById('pwError').classList.remove('visible');
+}
+function showPwError(msg) {
+    document.getElementById('pwErrorText').textContent = msg;
+    document.getElementById('pwError').classList.add('visible');
+}
+
+(function () {
+    function waitForAuth(cb) {
+        if (typeof Auth !== 'undefined') cb();
+        else setTimeout(function () { waitForAuth(cb); }, 50);
+    }
+
+        function updateMapPreview(query) {
+            var iframe = document.getElementById('addressMapFrame');
+            var safeQuery = (query && query.trim()) ? query.trim() : 'Surat, Gujarat';
+            var normalized = safeQuery.replace(/\s+/g, ' ');
+            if (!/[a-zA-Z]/.test(normalized)) normalized = 'Surat, Gujarat';
+            var lower = normalized.toLowerCase();
+            if (lower.indexOf('surat') === -1 && lower.indexOf('gujarat') === -1 && lower.indexOf('india') === -1) {
+                if (lower.indexOf('varachha') !== -1 || lower.indexOf('mota') !== -1 || lower.indexOf('katargam') !== -1 || lower.indexOf('adajan') !== -1 || lower.indexOf('ringroad') !== -1) {
+                    normalized = normalized + ', Surat, Gujarat';
+                } else {
+                    normalized = normalized + ', India';
+                }
+            }
+            if (iframe) iframe.src = 'https://www.google.com/maps?q=' + encodeURIComponent(normalized) + '&z=12&output=embed';
+        }
+
+        function normalizeLocationQuery(raw) {
+            var q = (raw || '').toString().trim().replace(/\s+/g, ' ');
+            if (!q) return 'Surat, Gujarat';
+            if (!/[a-zA-Z]/.test(q)) return 'Surat, Gujarat';
+
+            var lower = q.toLowerCase();
+            if (lower.indexOf('surat') === -1 && lower.indexOf('gujarat') === -1 && lower.indexOf('india') === -1) {
+                if (lower.indexOf('varachha') !== -1 || lower.indexOf('mota') !== -1 || lower.indexOf('katargam') !== -1 || lower.indexOf('adajan') !== -1 || lower.indexOf('ringroad') !== -1) {
+                    q = q + ', Surat, Gujarat';
+                } else {
+                    q = q + ', India';
+                }
+            }
+            return q;
+        }
+
+        waitForAuth(function () {
+            if (!Auth.requireAuth()) return;
+            var user = Auth.getUser();
+            var selectedAvatar = user.avatar || '';
+            var today = new Date();
+            var todayValue = today.getFullYear() + '-' +
+                String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                String(today.getDate()).padStart(2, '0');
+            var dobInput = document.getElementById('profileDob');
+            dobInput.max = todayValue;
+
+            function setAvatarUrlField(value) {
+                var field = document.getElementById('profileAvatarUrl');
+                field.value = value && value.indexOf('data:image/') === 0 ? '' : (value || '');
+            }
+
+            function setSavedLocation(value) {
+                var savedLocation = document.getElementById('savedAddressText');
+                if (savedLocation) savedLocation.value = value || 'No saved location yet.';
+            }
+
+            function applyAvatar(src) {
+                var img = document.getElementById('profileAvatarImage');
+                var icon = document.getElementById('profileAvatarIcon');
+                if (!src) {
+                    img.style.display = 'none';
+                    icon.style.display = 'inline-block';
+                    return;
+                }
+                img.src = src;
+                img.style.display = 'block';
+                icon.style.display = 'none';
+            }
+
+            function compressAvatarFile(file) {
+                return new Promise(function(resolve, reject) {
+                    var reader = new FileReader();
+                    reader.onerror = function() { reject(new Error('Could not read the selected image.')); };
+                    reader.onload = function() {
+                        var image = new Image();
+                        image.onerror = function() { reject(new Error('Could not open the selected image.')); };
+                        image.onload = function() {
+                            var canvas = document.createElement('canvas');
+                            var context = canvas.getContext('2d');
+                            if (!context) {
+                                reject(new Error('Image compression is not supported in this browser.'));
+                                return;
+                            }
+
+                            var maxDimension = 512;
+                            var qualities = [0.82, 0.72, 0.62, 0.52, 0.42];
+                            try {
+                                while (maxDimension >= 128) {
+                                    var scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+                                    canvas.width = Math.max(1, Math.round(image.width * scale));
+                                    canvas.height = Math.max(1, Math.round(image.height * scale));
+                                    context.clearRect(0, 0, canvas.width, canvas.height);
+                                    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+                                    for (var i = 0; i < qualities.length; i++) {
+                                        var compressed = canvas.toDataURL('image/jpeg', qualities[i]);
+                                        if (compressed.length <= 72000) {
+                                            resolve(compressed);
+                                            return;
+                                        }
+                                    }
+                                    maxDimension = Math.floor(maxDimension * 0.8);
+                                }
+                            } catch (error) {
+                                reject(new Error('Could not compress the selected image.'));
+                                return;
+                            }
+                            reject(new Error('This image could not be compressed small enough. Please choose another image.'));
+                        };
+                        image.src = String(reader.result || '');
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            function persistAvatar(src) {
+                var uploadInput = document.getElementById('profileAvatarInput');
+                var removeButton = document.getElementById('removeAvatarBtn');
+                uploadInput.disabled = true;
+                removeButton.disabled = true;
+                showToast('Saving profile photo…');
+
+                return Auth.updateUser({ avatar: src }).then(function(result) {
+                    if (!result.success) throw new Error(result.message || 'Could not save the profile photo.');
+                    user = Auth.getUser();
+                    selectedAvatar = user.avatar || '';
+                    setAvatarUrlField(selectedAvatar);
+                    applyAvatar(selectedAvatar);
+                    showToast(selectedAvatar ? 'Profile photo saved.' : 'Profile photo removed.');
+                }).catch(function(error) {
+                    selectedAvatar = user.avatar || '';
+                    setAvatarUrlField(selectedAvatar);
+                    applyAvatar(selectedAvatar);
+                    showToast(error.message || 'Could not save the profile photo.', true);
+                }).then(function() {
+                    uploadInput.disabled = false;
+                    removeButton.disabled = false;
+                });
+            }
+
+            /* Populate fields */
+            document.getElementById('profileSidebarName').textContent = user.name;
+            document.getElementById('profileName').value    = user.name    || '';
+            document.getElementById('profileEmail').value   = user.email   || '';
+            document.getElementById('profileMobile').value  = user.mobile  || '';
+            document.getElementById('profileDob').value     = user.dob     || '';
+            document.getElementById('profileAddress').value = user.address || '';
+            document.getElementById('mapLocationSearch').value = user.address || '';
+            setSavedLocation(user.address || '');
+            setAvatarUrlField(user.avatar || '');
+            applyAvatar(user.avatar || '');
+            updateMapPreview(user.address || 'India');
+            Auth.api('GET', '/orders').then(function (response) {
+                var el = document.getElementById('profileOrderCount');
+                if (el && response.data.success) el.textContent = (response.data.orders || []).length;
+            }).catch(function () {
+                showToast('Could not load your orders.', true);
+            });
+
+            Auth.api('GET', '/wishlist').then(function (response) {
+                var el = document.getElementById('profileWishlistCount');
+                if (el && response.data.success) el.textContent = (response.data.items || []).length;
+            }).catch(function () {
+                showToast('Could not load your wishlist.', true);
+            });
+
+            Auth.api('GET', '/rewards').then(function (response) {
+                var el = document.getElementById('profileRewardsPoints');
+                if (el && response.data.success) el.textContent = response.data.total || 0;
+            }).catch(function () { /* silent — points just stay 0 */ });
+
+        /* Email display for OTP tab */
+        function maskEmail(e) {
+            if (!e) return '—';
+            var parts = e.split('@');
+            if (parts.length < 2) return e;
+            var name = parts[0];
+            var masked = name.slice(0, 2) + name.slice(2).replace(/./g, '*');
+            return masked + '@' + parts[1];
+        }
+        document.getElementById('otpMobileDisplay').textContent = maskEmail(user.email);
+
+        /* Toast helper */
+        function showToast(msg, isError) {
+            var t = document.getElementById('toast');
+            t.innerHTML = '<i class="fas fa-' + (isError ? 'circle-xmark' : 'circle-check') + '"></i> ' + msg;
+            t.className = 'toast' + (isError ? ' error' : '');
+            setTimeout(function () { t.classList.add('show'); }, 10);
+            setTimeout(function () { t.classList.remove('show'); }, 4000);
+        }
+
+        /* Save profile */
+        document.getElementById('profileAvatarInput').addEventListener('change', function (event) {
+            var file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                showToast('Please choose an image file.', true);
+                return;
+            }
+
+            event.target.disabled = true;
+            document.getElementById('removeAvatarBtn').disabled = true;
+            compressAvatarFile(file).then(function(compressedAvatar) {
+                selectedAvatar = compressedAvatar;
+                document.getElementById('profileAvatarUrl').value = '';
+                applyAvatar(selectedAvatar);
+                return persistAvatar(selectedAvatar);
+            }).catch(function(error) {
+                showToast(error.message || 'Could not prepare the selected image.', true);
+            }).then(function() {
+                event.target.value = '';
+                event.target.disabled = false;
+                document.getElementById('removeAvatarBtn').disabled = false;
+            });
+        });
+
+        document.getElementById('profileMobile').addEventListener('input', function () {
+            this.value = this.value.replace(/\D/g, '').slice(0, 10);
+        });
+
+        document.getElementById('profileAvatarUrl').addEventListener('change', function () {
+            var val = this.value.trim();
+            if (!val) {
+                selectedAvatar = '';
+                applyAvatar('');
+                return;
+            }
+            selectedAvatar = val;
+            applyAvatar(val);
+        });
+
+        document.getElementById('removeAvatarBtn').addEventListener('click', function () {
+            document.getElementById('profileAvatarInput').value = '';
+            document.getElementById('profileAvatarUrl').value = '';
+            selectedAvatar = '';
+            applyAvatar('');
+            persistAvatar('');
+        });
+
+        document.getElementById('mapLocationSearch').addEventListener('input', function () {
+            var val = this.value.trim();
+            document.getElementById('profileAddress').value = val;
+            updateMapPreview(val || 'Surat, Gujarat');
+        });
+
+        document.getElementById('profileAddress').addEventListener('input', function () {
+            document.getElementById('mapLocationSearch').value = this.value.trim();
+            updateMapPreview(this.value.trim() || 'Surat, Gujarat');
+        });
+
+        document.getElementById('saveLocationBtn').addEventListener('click', function () {
+            var search = document.getElementById('mapLocationSearch');
+            var val = search.value.trim();
+            if (!val) {
+                showToast('Search for a location before saving it.', true);
+                search.focus();
+                return;
+            }
+            var q = normalizeLocationQuery(val);
+            var saveButton = this;
+            saveButton.disabled = true;
+            saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+            document.getElementById('profileAddress').value = q;
+            search.value = q;
+            updateMapPreview(q);
+            Auth.updateUser({ address: q }).then(function (result) {
+                saveButton.disabled = false;
+                saveButton.innerHTML = '<i class="fas fa-save"></i> Save';
+                if (result && result.success) {
+                    setSavedLocation(result.user && result.user.address || q);
+                    showToast('Location saved successfully.');
+                } else {
+                    showToast((result && result.message) || 'Could not save location', true);
+                }
+            });
+        });
+
+        document.getElementById('changeLocationBtn').addEventListener('click', function () {
+            var search = document.getElementById('mapLocationSearch');
+            search.focus();
+            search.select();
+            search.setAttribute('placeholder', 'Type a new city or address');
+        });
+
+        document.getElementById('saveProfileBtn').addEventListener('click', function () {
+            var mobile = document.getElementById('profileMobile').value.trim();
+            var dob = document.getElementById('profileDob').value;
+            if (mobile && !/^\d{10}$/.test(mobile)) {
+                showToast('Enter a 10-digit mobile number.', true);
+                document.getElementById('profileMobile').focus();
+                return;
+            }
+            if (dob && (dob > todayValue || !/^\d{4}-\d{2}-\d{2}$/.test(dob))) {
+                showToast('Date of birth cannot be in the future.', true);
+                document.getElementById('profileDob').focus();
+                return;
+            }
+
+            var btn = document.getElementById('saveProfileBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+
+            Auth.updateUser({
+                name:    document.getElementById('profileName').value.trim(),
+                mobile:  mobile,
+                dob:     dob,
+                address: document.getElementById('profileAddress').value.trim(),
+                avatar:  selectedAvatar || document.getElementById('profileAvatarUrl').value.trim()
+            }).then(function(result) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+                if (result.success) {
+                    var updated = Auth.getUser();
+                    selectedAvatar = updated.avatar || '';
+                    document.getElementById('profileSidebarName').textContent = updated.name;
+                    setSavedLocation(updated.address || '');
+                    document.getElementById('otpMobileDisplay').textContent   = maskEmail(updated.email);
+                    setAvatarUrlField(updated.avatar || '');
+                    applyAvatar(updated.avatar || '');
+                    showToast('Profile updated successfully!');
+                } else {
+                    showToast(result.message || 'Failed to update profile', true);
+                }
+            });
+        });
+
+        /* ============================================
+           MODAL — open / close
+        ============================================ */
+        var modal = document.getElementById('pwModal');
+
+        function openModal() {
+            /* Reset everything */
+            hidePwError();
+            switchPwTab('current');
+            document.getElementById('pwOld').value        = '';
+            document.getElementById('pwNew').value        = '';
+            document.getElementById('pwConfirm').value    = '';
+            document.getElementById('otpInput').value     = '';
+            document.getElementById('otpInput').disabled  = true;
+            document.getElementById('otpHint').className  = 'otp-hint';
+            document.getElementById('otpTimer').textContent = '';
+            document.getElementById('otpStep2').style.display = 'none';
+            document.getElementById('otpVerifyBtn').textContent = 'Verify OTP';
+            clearOtpTimer();
+            otpVerified   = false;
+            otpResetToken = null;
+            modal.classList.add('open');
+        }
+        function closeModal() { modal.classList.remove('open'); }
+
+        document.getElementById('changePasswordBtn').addEventListener('click', openModal);
+        document.getElementById('pwCancelBtn1').addEventListener('click', closeModal);
+        document.getElementById('pwCancelBtn2').addEventListener('click', closeModal);
+        modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
+
+        /* ============================================
+           TAB 1 — Current Password
+        ============================================ */
+        document.getElementById('pwSaveBtn1').addEventListener('click', function () {
+            hidePwError();
+            var old     = document.getElementById('pwOld').value.trim();
+            var newPw   = document.getElementById('pwNew').value.trim();
+            var confirm = document.getElementById('pwConfirm').value.trim();
+            if (!old || !newPw || !confirm) { showPwError('All fields are required.'); return; }
+            if (newPw.length < 6)           { showPwError('New password must be at least 6 characters.'); return; }
+            if (newPw !== confirm)           { showPwError('Passwords do not match.'); return; }
+
+            var btn = document.getElementById('pwSaveBtn1');
+            btn.disabled = true;
+            btn.textContent = 'Saving…';
+
+            Auth.changePassword(old, newPw, confirm).then(function(result) {
+                btn.disabled = false;
+                btn.textContent = 'Update Password';
+                if (result.success) {
+                    closeModal();
+                    showToast('Password changed successfully!');
+                } else {
+                    showPwError(result.message || 'Failed to change password.');
+                }
+            });
+        });
+
+        /* ============================================
+           TAB 2 — OTP via Email/Mobile
+        ============================================ */
+        var otpVerified  = false;
+        var otpResetToken = null;
+        var timerInterval = null;
+
+        function clearOtpTimer() {
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        }
+
+        function startTimer(seconds) {
+            clearOtpTimer();
+            var timerEl = document.getElementById('otpTimer');
+            var sendBtn = document.getElementById('sendOtpBtn');
+            sendBtn.disabled = true;
+            timerEl.textContent = 'Resend in ' + seconds + 's';
+            timerInterval = setInterval(function () {
+                seconds--;
+                if (seconds <= 0) {
+                    clearOtpTimer();
+                    sendBtn.disabled = false;
+                    timerEl.textContent = '';
+                } else {
+                    timerEl.textContent = 'Resend in ' + seconds + 's';
+                }
+            }, 1000);
+        }
+
+        document.getElementById('sendOtpBtn').addEventListener('click', function () {
+            hidePwError();
+            var u = Auth.getUser();
+            if (!u || !u.email) { showPwError('No email found on your account.'); return; }
+
+            var btn = document.getElementById('sendOtpBtn');
+            btn.disabled = true;
+            btn.textContent = 'Sending…';
+
+            Auth.forgotPassword(u.email).then(function(res) {
+                btn.textContent = 'Send OTP';
+                if (!res.success) { showPwError(res.message || 'Failed to send OTP.'); btn.disabled = false; return; }
+
+                otpVerified   = false;
+                otpResetToken = null;
+                document.getElementById('otpInput').disabled  = false;
+                document.getElementById('otpInput').value     = '';
+                document.getElementById('otpInput').focus();
+                document.getElementById('otpStep2').style.display = 'none';
+                document.getElementById('otpVerifyBtn').textContent = 'Verify OTP';
+
+                /* Show OTP hint in dev mode if backend returned it */
+                if (res.otp) {
+                    document.getElementById('otpCode').textContent = res.otp;
+                    document.getElementById('otpHint').className   = 'otp-hint visible';
+                } else {
+                    document.getElementById('otpHint').className   = 'otp-hint';
+                }
+
+                startTimer(30);
+                showToast('OTP sent to ' + u.email + '!');
+            });
+        });
+
+        document.getElementById('otpVerifyBtn').addEventListener('click', function () {
+            hidePwError();
+
+            /* Step 1 — verify OTP with backend */
+            if (!otpVerified) {
+                var entered = document.getElementById('otpInput').value.trim();
+                if (!entered) { showPwError('Please enter the OTP.'); return; }
+
+                var u   = Auth.getUser();
+                var btn = document.getElementById('otpVerifyBtn');
+                btn.disabled = true;
+                btn.textContent = 'Verifying…';
+
+                Auth.verifyOtp(u.email, entered).then(function(res) {
+                    btn.disabled = false;
+                    if (!res.success) { btn.textContent = 'Verify OTP'; showPwError(res.message || 'Invalid OTP.'); return; }
+
+                    otpVerified   = true;
+                    otpResetToken = res.resetToken;
+                    clearOtpTimer();
+                    document.getElementById('otpTimer').textContent = '';
+                    document.getElementById('otpHint').className    = 'otp-hint';
+                    document.getElementById('otpStep2').style.display = 'block';
+                    btn.textContent = 'Set New Password';
+                    document.getElementById('pwNewOtp').focus();
+                    showToast('OTP verified! Now set your new password.');
+                });
+                return;
+            }
+
+            /* Step 2 — reset password using the token from verify-otp */
+            var newPw   = document.getElementById('pwNewOtp').value.trim();
+            var confirm = document.getElementById('pwConfirmOtp').value.trim();
+            if (!newPw || !confirm) { showPwError('Please fill in both password fields.'); return; }
+            if (newPw.length < 6)   { showPwError('Password must be at least 6 characters.'); return; }
+            if (newPw !== confirm)   { showPwError('Passwords do not match.'); return; }
+
+            var btn2 = document.getElementById('otpVerifyBtn');
+            btn2.disabled = true;
+            btn2.textContent = 'Saving…';
+
+            Auth.resetPassword(otpResetToken, newPw, confirm).then(function(res) {
+                btn2.disabled = false;
+                btn2.textContent = 'Set New Password';
+                if (!res.success) { showPwError(res.message || 'Failed to reset password.'); return; }
+
+                closeModal();
+                showToast('Password changed successfully via OTP!');
+            });
+        });
+    });
+})();
+</script>
+
+<!-- AI Chatbot -->
+<link rel="stylesheet" href="css/chatbot.css">
+<script src="js/chatbot.js"></script>
+
+</body>
+</html>

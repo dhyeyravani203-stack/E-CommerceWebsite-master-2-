@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "node": "^26.9.0",
+    "server.js": "^1.0.0"
+  }
+}

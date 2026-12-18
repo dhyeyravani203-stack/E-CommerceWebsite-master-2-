@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings | ShopLane</title>
+    <link rel="icon" href="https://yt3.ggpht.com/a/AGF-l78km1YyNXmF0r3-0CycCA0HLA_i6zYn_8NZEg=s900-c-k-c0xffffffff-no-rj-mo">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/settings.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* ── Toast ── */
+        .toast {
+            position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: #1e8449; color: #fff; padding: 12px 24px; border-radius: 8px;
+            font-size: 14px; z-index: 9999; opacity: 0; transition: opacity .3s, transform .3s;
+            display: flex; align-items: center; gap: 8px; pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.error { background: #c0392b; }
+
+        /* ── Modal base ── */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,.5); z-index: 10000;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: #fff; border-radius: 16px; padding: 36px 30px;
+            max-width: 420px; width: 92%; box-shadow: 0 12px 40px rgba(0,0,0,.2);
+        }
+        .modal-box h3 { margin: 0 0 6px; font-size: 19px; display:flex;align-items:center;gap:10px; }
+        .modal-box p.sub { color:#666; font-size:13.5px; margin:0 0 22px; }
+        .modal-input-row { margin-bottom: 16px; }
+        .modal-input-row label { display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#444; }
+        .modal-input-row input {
+            width:100%;padding:11px 14px;border:1.5px solid #ddd;border-radius:8px;
+            font-size:14px;box-sizing:border-box;font-family:inherit;transition:border .2s;
+        }
+        .modal-input-row input:focus { border-color:#037a7a;outline:none; }
+        .modal-error {
+            background:#fdecea;color:#c0392b;border-radius:7px;padding:9px 12px;
+            font-size:13px;margin-bottom:14px;display:none;align-items:center;gap:7px;
+        }
+        .modal-error.show { display:flex; }
+        .modal-btns { display:flex;gap:10px;justify-content:flex-end;margin-top:20px; }
+        .btn-cancel { background:#f0f0f0;color:#333;border:none;padding:10px 22px;border-radius:8px;font-size:14px;font-family:inherit;cursor:pointer;font-weight:600; }
+        .btn-danger { background:#e74c3c;color:#fff;border:none;padding:10px 22px;border-radius:8px;font-size:14px;font-family:inherit;cursor:pointer;font-weight:600; }
+        .btn-danger:disabled,.btn-cancel:disabled { opacity:.6;cursor:not-allowed; }
+
+        /* ── Rewards card ── */
+        .rewards-card {
+            background: linear-gradient(135deg,#037a7a 0%,#025f5f 60%,#014d4d 100%);
+            border-radius: 16px; padding: 28px 28px 24px; color: #fff;
+            margin-bottom: 28px; position: relative; overflow: hidden;
+        }
+        .rewards-card::before {
+            content:''; position:absolute; right:-40px; top:-40px;
+            width:200px;height:200px;border-radius:50%;
+            background:rgba(255,255,255,.06);
+        }
+        .rewards-card::after {
+            content:''; position:absolute; right:40px; bottom:-60px;
+            width:150px;height:150px;border-radius:50%;
+            background:rgba(255,255,255,.04);
+        }
+        .rewards-top { display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px; }
+        .rewards-brand { font-size:13px;opacity:.75;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px; }
+        .rewards-points { font-size:52px;font-weight:800;line-height:1;letter-spacing:-1px; }
+        .rewards-points span { font-size:18px;font-weight:400;opacity:.8;margin-left:4px; }
+        .rewards-tier {
+            background:rgba(255,255,255,.15);border-radius:20px;padding:6px 16px;
+            font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;
+            backdrop-filter:blur(4px);
+        }
+        .rewards-tier.gold   { background:rgba(255,200,0,.25);color:#ffe066; }
+        .rewards-tier.silver { background:rgba(200,200,200,.25);color:#e0e0e0; }
+        .rewards-tier.bronze { background:rgba(180,120,60,.25);color:#f0c070; }
+        .rewards-progress-wrap { margin:18px 0 8px; }
+        .rewards-progress-label { display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-bottom:6px; }
+        .rewards-progress-bar { background:rgba(255,255,255,.2);border-radius:99px;height:8px; }
+        .rewards-progress-fill { background:#fff;border-radius:99px;height:8px;transition:width .6s ease; }
+        .rewards-actions { display:flex;gap:10px;margin-top:20px;flex-wrap:wrap; }
+        .rewards-action-btn {
+            background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);
+            border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;
+            font-family:inherit;transition:background .2s;backdrop-filter:blur(4px);
+            display:inline-flex;align-items:center;gap:7px;
+        }
+        .rewards-action-btn:hover { background:rgba(255,255,255,.25); }
+        .rewards-action-btn.primary { background:#fff;color:#037a7a; }
+        .rewards-action-btn.primary:hover { background:#f0fafa; }
+
+        /* ── How points work ── */
+        .points-grid {
+            display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;
+            margin:18px 0;
+        }
+        .points-tile {
+            background:#f8fffe;border:1.5px solid #d4f0ee;border-radius:12px;
+            padding:18px 16px;text-align:center;
+        }
+        .points-tile i { font-size:26px;color:#037a7a;display:block;margin-bottom:10px; }
+        .points-tile strong { display:block;font-size:14px;color:#1d1d1d;margin-bottom:4px; }
+        .points-tile span { font-size:12.5px;color:#666;line-height:1.5; }
+
+        /* ── Redeem section ── */
+        .redeem-options { display:flex;gap:12px;flex-wrap:wrap;margin-top:14px; }
+        .redeem-option {
+            border:1.5px solid #ddd;border-radius:10px;padding:14px 18px;
+            flex:1;min-width:160px;cursor:pointer;transition:border .2s,background .2s;
+        }
+        .redeem-option:hover,.redeem-option.selected { border-color:#037a7a;background:#f0fafa; }
+        .redeem-option.unavailable { opacity:.6;cursor:not-allowed; }
+        .redeem-option.unavailable:hover { border-color:#ddd;background:transparent; }
+        .redeem-option strong { display:block;font-size:14px;color:#1d1d1d; }
+        .redeem-option span { font-size:12px;color:#037a7a;font-weight:600; }
+        .redeem-option small { display:block;font-size:11.5px;color:#888;margin-top:2px; }
+        .redeem-btn {
+            margin-top:16px;background:#037a7a;color:#fff;border:none;border-radius:8px;
+            padding:11px 28px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;
+            transition:background .2s;
+        }
+        .redeem-btn:hover { background:#025f5f; }
+        .redeem-btn:disabled { opacity:.5;cursor:not-allowed; }
+
+        /* ── Transaction history ── */
+        .points-history { margin-top:16px; }
+        .history-row {
+            display:flex;align-items:center;gap:14px;padding:12px 0;
+            border-bottom:1px solid #f0f0f0;
+        }
+        .history-row:last-child { border-bottom:none; }
+        .history-icon {
+            width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+            justify-content:center;font-size:16px;flex-shrink:0;
+        }
+        .history-icon.earn { background:#e8f5e9;color:#2e7d32; }
+        .history-icon.redeem { background:#fff3e0;color:#e65100; }
+        .history-meta { flex:1; }
+        .history-meta strong { display:block;font-size:13.5px;color:#1d1d1d; }
+        .history-meta small { font-size:12px;color:#888; }
+        .history-pts { font-weight:700;font-size:14px; }
+        .history-pts.earn { color:#2e7d32; }
+        .history-pts.redeem { color:#e65100; }
+
+        /* ── Language flag ── */
+        .lang-option { display:flex;align-items:center;gap:8px; }
+        .lang-flag { font-size:18px; }
+    </style>
+</head>
+<body>
+
+<div id="siteHeader"></div>
+
+<div class="container">
+
+    <div class="page-header">
+        <div class="breadcrumb">
+            <a href="index.html">Home</a> <i class="fas fa-chevron-right"></i>
+            <a href="dashboard.html">Dashboard</a> <i class="fas fa-chevron-right"></i>
+            <span data-i18n="settings.title">Settings</span>
+        </div>
+        <h1><i class="fas fa-cog"></i> <span data-i18n="settings.title">Settings</span></h1>
+        <p class="subtitle">Manage your account, preferences and rewards.</p>
+    </div>
+
+    <!-- ══ REWARDS CARD ══ -->
+    <div class="rewards-card" id="rewardsCard">
+        <div class="rewards-top">
+            <div>
+                <div class="rewards-brand">ShopLane Rewards</div>
+                <div class="rewards-points" id="rewardsPoints">0 <span>pts</span></div>
+                <div style="margin-top:8px;font-size:13px;opacity:.8;" id="rewardsTierMsg">Keep shopping to earn more!</div>
+            </div>
+            <div class="rewards-tier" id="rewardsTierBadge">
+                <i class="fas fa-medal"></i> <span id="rewardsTierName">Bronze</span>
+            </div>
+        </div>
+        <div class="rewards-progress-wrap">
+            <div class="rewards-progress-label">
+                <span id="rewardsProgressLabel">0 pts</span>
+                <span id="rewardsProgressTarget">500 pts to Silver</span>
+            </div>
+            <div class="rewards-progress-bar">
+                <div class="rewards-progress-fill" id="rewardsProgressFill" style="width:0%"></div>
+            </div>
+        </div>
+        <div class="rewards-actions">
+            <button class="rewards-action-btn primary" onclick="document.getElementById('redeemSection').scrollIntoView({behavior:'smooth'})">
+                <i class="fas fa-gift"></i> Redeem Points
+            </button>
+            <button class="rewards-action-btn" onclick="document.getElementById('howToEarnSection').scrollIntoView({behavior:'smooth'})">
+                <i class="fas fa-info-circle"></i> How to Earn
+            </button>
+        </div>
+    </div>
+
+    <!-- ══ HOW TO EARN ══ -->
+    <div class="settings-card" id="howToEarnSection">
+        <div class="settings-card-header">
+            <i class="fas fa-star"></i>
+            <h2>How to Earn Points</h2>
+        </div>
+        <div class="settings-body">
+            <p style="color:#555;font-size:14px;margin-bottom:4px;">Every action on ShopLane earns you reward points. Here's how:</p>
+            <div class="points-grid">
+                <div class="points-tile">
+                    <i class="fas fa-shopping-bag"></i>
+                    <strong>Place an Order</strong>
+                    <span>Earn <b>10 pts</b> per ₹100 after an order is delivered.</span>
+                </div>
+                <div class="points-tile">
+                    <i class="fas fa-user-plus"></i>
+                    <strong>Sign Up</strong>
+                    <span><b>100 pts</b> welcome bonus, granted once to your account.</span>
+                </div>
+                <div class="points-tile">
+                    <i class="fas fa-star"></i>
+                    <strong>Write a Review</strong>
+                    <span>Coming soon; reviews are not yet connected to rewards.</span>
+                </div>
+                <div class="points-tile">
+                    <i class="fas fa-heart"></i>
+                    <strong>Add to Wishlist</strong>
+                    <span>Coming soon; wishlist activity does not yet earn points.</span>
+                </div>
+                <div class="points-tile">
+                    <i class="fas fa-share-alt"></i>
+                    <strong>Refer a Friend</strong>
+                    <span>Coming soon; referrals are not yet available.</span>
+                </div>
+                <div class="points-tile">
+                    <i class="fas fa-birthday-cake"></i>
+                    <strong>Birthday Bonus</strong>
+                    <span>Coming soon; birthday rewards are not yet available.</span>
+                </div>
+            </div>
+            <div style="background:#f0fafa;border:1.5px solid #b2dfdb;border-radius:10px;padding:16px 18px;margin-top:8px;">
+                <h4 style="margin:0 0 10px;color:#037a7a;font-size:15px;"><i class="fas fa-crown"></i> Tier Benefits</h4>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;">
+                    <div style="text-align:center;padding:12px;background:#fff;border-radius:8px;border:1px solid #ddd;">
+                        <div style="font-size:22px;">🥉</div>
+                        <strong style="display:block;margin:6px 0 2px;">Bronze</strong>
+                        <small style="color:#888;">0 – 499 pts<br>Tier preview; benefits inactive</small>
+                    </div>
+                    <div style="text-align:center;padding:12px;background:#fff;border-radius:8px;border:1px solid #ccc;">
+                        <div style="font-size:22px;">🥈</div>
+                        <strong style="display:block;margin:6px 0 2px;">Silver</strong>
+                        <small style="color:#888;">500 – 1499 pts<br>Tier preview; benefits inactive</small>
+                    </div>
+                    <div style="text-align:center;padding:12px;background:#fffde7;border-radius:8px;border:1px solid #ffe082;">
+                        <div style="font-size:22px;">🥇</div>
+                        <strong style="display:block;margin:6px 0 2px;">Gold</strong>
+                        <small style="color:#888;">1500+ pts<br>Tier preview; benefits inactive</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ REDEEM POINTS ══ -->
+    <div class="settings-card" id="redeemSection">
+        <div class="settings-card-header">
+            <i class="fas fa-gift"></i>
+            <h2>Redeem Points</h2>
+        </div>
+        <div class="settings-body">
+            <p style="color:#555;font-size:14px;margin-bottom:2px;">
+                You have <strong id="redeemBalance">0 pts</strong>.
+                Reward examples (redemption is not available yet):
+            </p>
+            <div class="redeem-options" id="redeemOptions">
+                <div class="redeem-option unavailable" aria-disabled="true">
+                    <strong>100 pts</strong>
+                    <span>Preview only</span>
+                    <small>Discount unavailable at checkout</small>
+                </div>
+                <div class="redeem-option unavailable" aria-disabled="true">
+                    <strong>250 pts</strong>
+                    <span>Preview only</span>
+                    <small>Discount unavailable at checkout</small>
+                </div>
+                <div class="redeem-option unavailable" aria-disabled="true">
+                    <strong>500 pts</strong>
+                    <span>Preview only</span>
+                    <small>Discount unavailable at checkout</small>
+                </div>
+                <div class="redeem-option unavailable" aria-disabled="true">
+                    <strong>1000 pts</strong>
+                    <span>Preview only</span>
+                    <small>Discount unavailable at checkout</small>
+                </div>
+            </div>
+            <button class="redeem-btn" id="redeemBtn" disabled>
+                <i class="fas fa-ban"></i> Redemption unavailable
+            </button>
+            <p style="font-size:12px;color:#aaa;margin-top:10px;">
+                <i class="fas fa-info-circle"></i> Points can still be earned, but redemption and tier benefits are inactive; points will not be deducted.
+            </p>
+
+            <!-- Points history -->
+            <h4 style="margin:24px 0 4px;font-size:15px;color:#1d1d1d;">
+                <i class="fas fa-history" style="color:#037a7a;"></i> Points History
+            </h4>
+            <div class="points-history" id="pointsHistory">
+                <!-- JS rendered -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ NOTIFICATIONS ══ -->
+    <div class="settings-card">
+        <div class="settings-card-header">
+            <i class="fas fa-bell"></i>
+            <h2 data-i18n="settings.notifications">Notifications</h2>
+        </div>
+        <div class="settings-body">
+            <div class="setting-row">
+                <div class="setting-info">
+                    <strong>Order Updates</strong>
+                    <span>Get notified when your order status changes.</span>
+                </div>
+                <label class="toggle"><input type="checkbox" id="notifOrders"><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <div class="setting-info">
+                    <strong>Promotional Emails</strong>
+                    <span>Receive deals, offers and new arrivals.</span>
+                </div>
+                <label class="toggle"><input type="checkbox" id="notifPromo"><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <div class="setting-info">
+                    <strong>Wishlist Alerts</strong>
+                    <span>Get notified when wishlist items go on sale.</span>
+                </div>
+                <label class="toggle"><input type="checkbox" id="notifWishlist"><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <div class="setting-info">
+                    <strong>Reward Points</strong>
+                    <span>Get notified when you earn or can redeem points.</span>
+                </div>
+                <label class="toggle"><input type="checkbox" id="notifPoints"><span class="slider"></span></label>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ APPEARANCE ══ -->
+    <div class="settings-card">
+        <div class="settings-card-header">
+            <i class="fas fa-palette"></i>
+            <h2 data-i18n="settings.appearance">Appearance</h2>
+        </div>
+        <div class="settings-body">
+            <div class="setting-row">
+                <div class="setting-info">
+                    <strong data-i18n="settings.language">Language</strong>
+                    <span>Changes the display language across the entire website.</span>
+                </div>
+                <select class="setting-select" id="settingsLang">
+                    <option value="en">🇬🇧 English</option>
+                    <option value="hi">🇮🇳 हिंदी (Hindi)</option>
+                    <option value="gu">🇮🇳 ગુજરાતી (Gujarati)</option>
+                </select>
+            </div>
+            <div class="setting-row">
+                <div class="setting-info">
+                    <strong data-i18n="settings.currency">Currency</strong>
+                    <span>Preference only: prices are currently shown in INR and are not converted.</span>
+                </div>
+                <select class="setting-select" id="settingsCurrency">
+                    <option value="INR">₹ INR — Indian Rupee</option>
+                    <option value="USD">$ USD — US Dollar</option>
+                    <option value="EUR">€ EUR — Euro</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ PRIVACY ══ -->
+    <div class="settings-card">
+        <div class="settings-card-header">
+            <i class="fas fa-shield-halved"></i>
+            <h2 data-i18n="settings.privacy">Privacy & Security</h2>
+        </div>
+        <div class="settings-body">
+            <div class="setting-row">
+                <div class="setting-info">
+                    <strong>Two-Factor Authentication</strong>
+                    <span>Unavailable until server-side two-factor verification is configured.</span>
+                </div>
+                <label class="toggle"><input type="checkbox" id="privacy2FA" disabled><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <div class="setting-info">
+                    <strong>Save Login Info</strong>
+                    <span>Unavailable: login details are not stored by this preference.</span>
+                </div>
+                <label class="toggle"><input type="checkbox" id="privacySaveLogin" disabled><span class="slider"></span></label>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ DANGER ZONE ══ -->
+    <div class="settings-card danger-zone">
+        <div class="settings-card-header">
+            <i class="fas fa-triangle-exclamation"></i>
+            <h2 data-i18n="settings.danger">Danger Zone</h2>
+        </div>
+        <div class="settings-body">
+            <div class="setting-row">
+                <div class="setting-info">
+                    <strong data-i18n="settings.deleteAccount">Delete Account</strong>
+                    <span>Permanently delete your ShopLane account, all orders, cart and wishlist. This cannot be undone.</span>
+                </div>
+                <button class="danger-btn" id="deleteAccountBtn">
+                    <i class="fas fa-trash"></i> Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="save-bar">
+        <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        <button class="save-btn" id="saveSettingsBtn">
+            <i class="fas fa-save"></i> <span data-i18n="settings.save">Save Settings</span>
+        </button>
+    </div>
+
+</div>
+
+<div id="siteFooter"></div>
+
+<!-- ══ DELETE ACCOUNT MODAL (password required) ══ -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-box">
+        <h3><i class="fas fa-triangle-exclamation" style="color:#e74c3c;"></i> Delete Account?</h3>
+        <p class="sub">This will permanently remove your account, orders, cart and wishlist. Enter your password to confirm.</p>
+        <div class="modal-error" id="deleteError">
+            <i class="fas fa-circle-exclamation"></i>
+            <span id="deleteErrorText"></span>
+        </div>
+        <div class="modal-input-row">
+            <label>Your Password</label>
+            <input type="password" id="deletePasswordInput" placeholder="Enter your current password">
+        </div>
+        <div class="modal-btns">
+            <button class="btn-cancel" id="deleteCancelBtn">Cancel</button>
+            <button class="btn-danger" id="deleteConfirmBtn"><i class="fas fa-trash"></i> Yes, Delete My Account</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ REDEEM CONFIRM MODAL ══ -->
+<div class="modal-overlay" id="redeemModal">
+    <div class="modal-box">
+        <h3><i class="fas fa-gift" style="color:#037a7a;"></i> Confirm Redemption</h3>
+        <p class="sub" id="redeemModalText">Redeem 100 points for ₹10 discount on your next order?</p>
+        <div style="background:#f0fafa;border-radius:10px;padding:14px;margin-bottom:18px;">
+            <p style="margin:0;font-size:13.5px;color:#555;">
+                <i class="fas fa-info-circle" style="color:#037a7a;"></i>
+                Redemptions are saved to your account across devices. Discounts are previews and are not applied to orders.
+            </p>
+        </div>
+        <div class="modal-btns">
+            <button class="btn-cancel" id="redeemCancelBtn">Cancel</button>
+            <button class="btn-danger" id="redeemConfirmBtn" style="background:#037a7a;">
+                <i class="fas fa-check"></i> Confirm Redemption
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/auth.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/fragments.js"></script>
+<script>
+(function () {
+    var API_BASE = 'http://localhost:5000/api';
+
+    function waitForAuth(cb) {
+        if (typeof Auth !== 'undefined') cb();
+        else setTimeout(function () { waitForAuth(cb); }, 50);
+    }
+
+    /* ── Toast ── */
+    function showToast(msg, isError) {
+        var t = document.getElementById('toast');
+        t.innerHTML = '<i class="fas fa-' + (isError ? 'circle-xmark' : 'circle-check') + '"></i> ' + msg;
+        t.className = 'toast' + (isError ? ' error' : '');
+        setTimeout(function () { t.classList.add('show'); }, 10);
+        setTimeout(function () { t.classList.remove('show'); }, 3500);
+    }
+
+    /* ── Points engine ── */
+    var pointsData = { total: 0, history: [] };
+
+    function rewardsRequest(method, path, body) {
+        return new Promise(function(resolve, reject) {
+            var xhr = new XMLHttpRequest();
+            xhr.open(method, API_BASE + path, true);
+            xhr.setRequestHeader('Authorization', 'Bearer ' + localStorage.getItem('shoplane_token'));
+            if (body) xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState !== 4) return;
+                var response;
+                try { response = JSON.parse(xhr.responseText); }
+                catch (error) { return reject(new Error('Invalid server response')); }
+                if (xhr.status < 200 || xhr.status >= 300 || !response.success) {
+                    return reject(new Error(response.message || 'Rewards request failed'));
+                }
+                resolve(response);
+            };
+            xhr.onerror = function() { reject(new Error('Could not reach the server')); };
+            xhr.send(body ? JSON.stringify(body) : null);
+        });
+    }
+
+    function getTier(pts) {
+        if (pts >= 1500) return { name: 'Gold',   cls: 'gold',   next: null,  nextPts: 0,   icon:'🥇', target:1500 };
+        if (pts >= 500)  return { name: 'Silver', cls: 'silver', next: 'Gold',   nextPts: 1500, icon:'🥈', target:500  };
+        return              { name: 'Bronze', cls: 'bronze', next: 'Silver', nextPts: 500,  icon:'🥉', target:0    };
+    }
+
+    function renderRewards(pts) {
+        var tier = getTier(pts);
+        document.getElementById('rewardsPoints').innerHTML   = pts + ' <span>pts</span>';
+        document.getElementById('rewardsTierName').textContent = tier.icon + ' ' + tier.name;
+        var badge = document.getElementById('rewardsTierBadge');
+        badge.className = 'rewards-tier ' + tier.cls;
+
+        if (tier.next) {
+            var pct = Math.min(100, Math.round(((pts - tier.target) / (tier.nextPts - tier.target)) * 100));
+            document.getElementById('rewardsProgressLabel').textContent = pts + ' pts';
+            document.getElementById('rewardsProgressTarget').textContent = (tier.nextPts - pts) + ' pts to ' + tier.next;
+            document.getElementById('rewardsProgressFill').style.width = pct + '%';
+            document.getElementById('rewardsTierMsg').textContent =
+                'You need ' + (tier.nextPts - pts) + ' more points to reach ' + tier.next + '!';
+        } else {
+            document.getElementById('rewardsProgressFill').style.width = '100%';
+            document.getElementById('rewardsProgressTarget').textContent = 'Max tier reached!';
+            document.getElementById('rewardsTierMsg').textContent = 'You reached Gold in the tier preview. Benefits are not active yet.';
+        }
+        document.getElementById('redeemBalance').textContent = pts + ' pts';
+    }
+
+    function renderHistory(history) {
+        var el = document.getElementById('pointsHistory');
+        if (!history || !history.length) {
+            el.innerHTML = '<p style="color:#aaa;font-size:13.5px;padding:12px 0;">No points activity yet. Start shopping to earn!</p>';
+            return;
+        }
+        el.innerHTML = history.slice(-10).reverse().map(function(h) {
+            var isEarn = h.pts > 0;
+            return '<div class="history-row">' +
+                '<div class="history-icon ' + (isEarn ? 'earn' : 'redeem') + '">' +
+                    '<i class="fas fa-' + (isEarn ? 'plus' : 'minus') + '"></i>' +
+                '</div>' +
+                '<div class="history-meta">' +
+                    '<strong>' + escapeHistoryText(h.reason) + '</strong>' +
+                    '<small>' + escapeHistoryText(h.date) + '</small>' +
+                '</div>' +
+                '<div class="history-pts ' + (isEarn ? 'earn' : 'redeem') + '">' +
+                    (isEarn ? '+' : '') + h.pts + ' pts' +
+                '</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    function escapeHistoryText(value) {
+        return String(value || '').replace(/[&<>"']/g, function(character) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+        });
+    }
+
+    waitForAuth(function () {
+        if (!Auth.requireAuth()) return;
+        var user = Auth.getUser();
+
+        /* ── Load settings ── */
+        var defaults = { notifOrders:true, notifPromo:false, notifWishlist:true,
+                         notifPoints:true, privacy2FA:false, privacySaveLogin:true,
+                         lang:'en', currency:'INR' };
+        var saved = Object.assign({}, defaults, Auth.getSettings());
+
+        document.getElementById('notifOrders').checked      = !!saved.notifOrders;
+        document.getElementById('notifPromo').checked       = !!saved.notifPromo;
+        document.getElementById('notifWishlist').checked    = !!saved.notifWishlist;
+        document.getElementById('notifPoints').checked      = !!saved.notifPoints;
+        document.getElementById('privacy2FA').checked       = !!saved.privacy2FA;
+        document.getElementById('privacySaveLogin').checked = !!saved.privacySaveLogin;
+        document.getElementById('settingsLang').value       = saved.lang     || 'en';
+        document.getElementById('settingsCurrency').value   = saved.currency || 'INR';
+
+        /* ── Points ── */
+        renderRewards(pointsData.total);
+        renderHistory(pointsData.history);
+        rewardsRequest('GET', '/rewards').then(function(data) {
+            pointsData = data;
+            renderRewards(pointsData.total);
+            renderHistory(pointsData.history);
+        }).catch(function(error) {
+            showToast(error.message || 'Could not load account rewards', true);
+        });
+
+        /* Rewards are accumulated, but redemption stays disabled until checkout applies discounts. */
+        document.getElementById('redeemBtn').disabled = true;
+
+        /* ── Language switching — live ── */
+        document.getElementById('settingsLang').addEventListener('change', function() {
+            if (typeof i18n !== 'undefined') i18n.setLang(this.value);
+        });
+
+        /* ── Save settings ── */
+        document.getElementById('saveSettingsBtn').addEventListener('click', function() {
+            var lang     = document.getElementById('settingsLang').value;
+            var currency = document.getElementById('settingsCurrency').value;
+            Auth.saveSettings({
+                notifOrders:     document.getElementById('notifOrders').checked,
+                notifPromo:      document.getElementById('notifPromo').checked,
+                notifWishlist:   document.getElementById('notifWishlist').checked,
+                notifPoints:     document.getElementById('notifPoints').checked,
+                privacy2FA:      document.getElementById('privacy2FA').checked,
+                privacySaveLogin:document.getElementById('privacySaveLogin').checked,
+                lang:            lang,
+                currency:        currency
+            });
+            if (typeof i18n !== 'undefined') i18n.setLang(lang);
+            showToast('Settings saved!');
+        });
+
+        /* ══ DELETE ACCOUNT — password required ══ */
+        var deleteModal = document.getElementById('deleteModal');
+
+        document.getElementById('deleteAccountBtn').addEventListener('click', function() {
+            document.getElementById('deletePasswordInput').value = '';
+            document.getElementById('deleteError').classList.remove('show');
+            deleteModal.classList.add('open');
+            setTimeout(function(){ document.getElementById('deletePasswordInput').focus(); }, 200);
+        });
+        document.getElementById('deleteCancelBtn').addEventListener('click', function() {
+            deleteModal.classList.remove('open');
+        });
+        deleteModal.addEventListener('click', function(e) {
+            if (e.target === deleteModal) deleteModal.classList.remove('open');
+        });
+
+        document.getElementById('deleteConfirmBtn').addEventListener('click', function() {
+            var pw  = document.getElementById('deletePasswordInput').value.trim();
+            var errEl = document.getElementById('deleteError');
+            var errTxt = document.getElementById('deleteErrorText');
+
+            if (!pw) {
+                errTxt.textContent = 'Please enter your password.';
+                errEl.classList.add('show'); return;
+            }
+
+            var btn = document.getElementById('deleteConfirmBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting…';
+            errEl.classList.remove('show');
+
+            /* Verify password by attempting login */
+            var verifyXhr = new XMLHttpRequest();
+            verifyXhr.open('POST', API_BASE + '/auth/login', true);
+            verifyXhr.setRequestHeader('Content-Type', 'application/json');
+            verifyXhr.onreadystatechange = function() {
+                if (verifyXhr.readyState !== 4) return;
+                var res;
+                try { res = JSON.parse(verifyXhr.responseText); } catch(e) { res = {}; }
+
+                if (!res.success) {
+                    errTxt.textContent = 'Incorrect password. Account not deleted.';
+                    errEl.classList.add('show');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-trash"></i> Yes, Delete My Account';
+                    return;
+                }
+
+                /* Password correct — delete the account */
+                Auth.deleteAccount().then(function(result) {
+                    if (result && result.success) {
+                        /* Clear all local data */
+                        localStorage.removeItem('shoplane_points_' + user.id);
+                        localStorage.removeItem('shoplane_wishlist_' + user.id);
+                        localStorage.removeItem('shoplane_orders_' + user.id);
+                        localStorage.removeItem('shoplane_settings_' + user.id);
+                        showToast('Account deleted. Redirecting…');
+                        setTimeout(function() { window.location.href = 'signup.html'; }, 1800);
+                    } else {
+                        errTxt.textContent = (result && result.message) || 'Failed to delete account.';
+                        errEl.classList.add('show');
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-trash"></i> Yes, Delete My Account';
+                    }
+                });
+            };
+            verifyXhr.send(JSON.stringify({ email: user.email, password: pw }));
+        });
+    });
+})();
+</script>
+
+<!-- AI Chatbot -->
+<link rel="stylesheet" href="css/chatbot.css">
+<script src="js/chatbot.js"></script>
+
+</body>
+</html>

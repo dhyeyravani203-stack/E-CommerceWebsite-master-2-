@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Placed | ShopLane</title>
+
+    <link rel="icon" href="https://yt3.ggpht.com/a/AGF-l78km1YyNXmF0r3-0CycCA0HLA_i6zYn_8NZEg=s900-c-k-c0xffffffff-no-rj-mo">
+
+    <!-- Theme + page CSS -->
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/orderPlaced.css">
+    <link rel="stylesheet" href="css/footer.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div id="siteHeader"></div>
+
+    <!-- ORDER PLACED -->
+    <div id="orderContainer">
+        <div id="aboutCheck">
+            <i class="fas fa-check-circle"></i>
+            <h1>Order Placed Successfully!</h1>
+            <p>Thank you for shopping with <strong>ShopLane</strong>.<br>We've sent you a confirmation with the order details.</p>
+            <div class="button-group">
+                <a href="index.html" class="home-btn">Continue Shopping</a>
+                <a href="dashboard.html" class="dashboard-btn">Go to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div id="siteFooter"></div>
+
+    <script>
+        function loadFragment(file, id) {
+            var xhr = new XMLHttpRequest();
+            xhr.onreadystatechange = function () {
+                if (this.readyState === 4 && this.status === 200) {
+                    document.getElementById(id).innerHTML = this.responseText;
+                }
+            };
+            xhr.open('GET', file, true);
+            xhr.send();
+        }
+        loadFragment('header.html', 'siteHeader');
+        loadFragment('footer.html', 'siteFooter');
+    </script>
+
+    <script src="js/i18n.js"></script>
+
+    <!-- FIX: relative path, was /orderPlaced.js -->
+    <script src="orderPlaced.js"></script>
+
+    <!-- AI Chatbot -->
+    <link rel="stylesheet" href="css/chatbot.css">
+    <script src="js/chatbot.js"></script>
+
+</body>
+</html>

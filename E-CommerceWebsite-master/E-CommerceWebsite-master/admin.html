@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | SHOPLANE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background:#f0f2f5; color:#1d1d1d; }
+
+        /* ── Login Screen ── */
+        #loginScreen {
+            min-height:100vh; display:flex; align-items:center; justify-content:center;
+            background: linear-gradient(135deg, #037a7a 0%, #005f5f 100%);
+        }
+        #loginBox {
+            background:#fff; border-radius:16px; padding:40px 36px;
+            width:360px; box-shadow:0 20px 60px rgba(0,0,0,0.2);
+            text-align:center;
+        }
+        #loginBox h1 { font-size:28px; font-weight:800; color:#037a7a; margin-bottom:6px; }
+        #loginBox p  { color:#888; font-size:14px; margin-bottom:28px; }
+        #adminKeyInput {
+            width:100%; padding:12px 16px; border:1.5px solid #ddd;
+            border-radius:8px; font-size:15px; outline:none; margin-bottom:16px;
+            font-family:inherit; transition:border-color 0.2s;
+        }
+        #adminKeyInput:focus { border-color:#037a7a; }
+        #loginBtn {
+            width:100%; padding:13px; background:#037a7a; color:#fff;
+            border:none; border-radius:8px; font-size:15px; font-weight:600;
+            cursor:pointer; font-family:inherit; transition:background 0.2s;
+        }
+        #loginBtn:hover { background:#005f5f; }
+        #loginErr { color:#e74c3c; font-size:13px; margin-top:10px; min-height:18px; }
+
+        /* ── Layout ── */
+        #app { display:none; min-height:100vh; }
+
+        /* Sidebar */
+        #sidebar {
+            width:240px; background:#1a1a2e; color:#fff;
+            position:fixed; top:0; left:0; height:100vh;
+            display:flex; flex-direction:column; z-index:100;
+        }
+        #sidebarLogo {
+            padding:24px 20px; font-size:20px; font-weight:800;
+            color:#fff; border-bottom:1px solid rgba(255,255,255,0.1);
+        }
+        #sidebarLogo span { color:#4dd0d0; }
+        #sidebarNav { flex:1; padding:16px 0; }
+        .nav-item {
+            display:flex; align-items:center; gap:12px;
+            padding:13px 20px; color:rgba(255,255,255,0.7);
+            cursor:pointer; font-size:14px; font-weight:500;
+            transition:background 0.2s, color 0.2s; border-left:3px solid transparent;
+        }
+        .nav-item:hover { background:rgba(255,255,255,0.06); color:#fff; }
+        .nav-item.active { background:rgba(77,208,208,0.12); color:#4dd0d0; border-left-color:#4dd0d0; }
+        .nav-item i { width:18px; text-align:center; }
+        #sidebarFooter {
+            padding:16px 20px; border-top:1px solid rgba(255,255,255,0.1);
+            font-size:12px; color:rgba(255,255,255,0.4);
+        }
+
+        /* Main */
+        #main { margin-left:240px; padding:28px; min-height:100vh; }
+        #topBar {
+            display:flex; justify-content:space-between; align-items:center;
+            margin-bottom:28px;
+        }
+        #topBar h2 { font-size:22px; font-weight:700; }
+        #topBar .subtitle { color:#888; font-size:14px; margin-top:2px; }
+        #logoutBtn {
+            padding:9px 18px; background:#fff; border:1px solid #ddd;
+            border-radius:8px; font-size:13px; cursor:pointer; font-family:inherit;
+            display:flex; align-items:center; gap:7px; color:#555;
+            transition:background 0.2s;
+        }
+        #logoutBtn:hover { background:#f5f5f5; }
+
+        /* Pages */
+        .page { display:none; }
+        .page.active { display:block; }
+
+        /* Stat cards */
+        .stat-grid {
+            display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+            gap:18px; margin-bottom:28px;
+        }
+        .stat-card {
+            background:#fff; border-radius:12px; padding:22px 24px;
+            box-shadow:0 2px 8px rgba(0,0,0,0.06); display:flex;
+            align-items:center; gap:16px;
+        }
+        .stat-icon {
+            width:52px; height:52px; border-radius:12px;
+            display:flex; align-items:center; justify-content:center;
+            font-size:22px; flex-shrink:0;
+        }
+        .stat-icon.teal   { background:#e0f7f7; color:#037a7a; }
+        .stat-icon.blue   { background:#e3f2fd; color:#1565c0; }
+        .stat-icon.green  { background:#e8f5e9; color:#2e7d32; }
+        .stat-icon.orange { background:#fff3e0; color:#e65100; }
+        .stat-info strong { display:block; font-size:26px; font-weight:800; }
+        .stat-info span   { font-size:13px; color:#888; }
+
+        /* Tables */
+        .card {
+            background:#fff; border-radius:12px;
+            box-shadow:0 2px 8px rgba(0,0,0,0.06); overflow:hidden;
+            margin-bottom:24px;
+        }
+        .card-header {
+            padding:18px 22px; border-bottom:1px solid #f0f0f0;
+            display:flex; align-items:center; justify-content:space-between; gap:12px;
+        }
+        .card-header h3 { font-size:16px; font-weight:700; }
+        .search-input {
+            padding:8px 14px; border:1px solid #ddd; border-radius:8px;
+            font-size:13.5px; font-family:inherit; outline:none; width:220px;
+        }
+        .search-input:focus { border-color:#037a7a; }
+        .filter-select {
+            padding:8px 12px; border:1px solid #ddd; border-radius:8px;
+            font-size:13.5px; font-family:inherit; cursor:pointer; outline:none;
+        }
+        table { width:100%; border-collapse:collapse; }
+        th {
+            background:#f8f9fa; padding:12px 16px; text-align:left;
+            font-size:12px; font-weight:700; color:#666;
+            text-transform:uppercase; letter-spacing:0.5px;
+        }
+        td { padding:14px 16px; font-size:14px; border-top:1px solid #f5f5f5; }
+        tr:hover td { background:#fafafa; }
+        .avatar-cell { display:flex; align-items:center; gap:10px; }
+        .avatar {
+            width:36px; height:36px; border-radius:50%;
+            background:#037a7a; color:#fff; display:flex;
+            align-items:center; justify-content:center; font-weight:700;
+            font-size:14px; flex-shrink:0;
+        }
+        .badge {
+            display:inline-block; padding:3px 10px; border-radius:20px;
+            font-size:12px; font-weight:600;
+        }
+        .badge.Processing  { background:#fff3e0; color:#e65100; }
+        .badge.Shipped     { background:#e3f2fd; color:#0277bd; }
+        .badge.Delivered   { background:#e8f5e9; color:#2e7d32; }
+        .badge.Cancelled   { background:#fdecea; color:#c0392b; }
+        .action-btn {
+            padding:5px 12px; border-radius:6px; border:1px solid #ddd;
+            font-size:12px; cursor:pointer; font-family:inherit;
+            background:#fff; transition:background 0.15s; margin-right:4px;
+        }
+        .action-btn:hover { background:#f0f0f0; }
+        .action-btn.danger { border-color:#f5c6cb; color:#c0392b; }
+        .action-btn.danger:hover { background:#fdecea; }
+        .pagination {
+            display:flex; justify-content:flex-end; align-items:center;
+            gap:8px; padding:14px 18px; border-top:1px solid #f0f0f0;
+            font-size:13px; color:#666;
+        }
+        .page-btn {
+            padding:6px 12px; border:1px solid #ddd; border-radius:6px;
+            background:#fff; cursor:pointer; font-family:inherit; font-size:13px;
+        }
+        .page-btn:disabled { opacity:0.4; cursor:not-allowed; }
+        .page-btn.active { background:#037a7a; color:#fff; border-color:#037a7a; }
+        .empty-row td { text-align:center; padding:40px; color:#aaa; }
+
+        /* Status selector */
+        .status-select {
+            padding:5px 10px; border:1px solid #ddd; border-radius:6px;
+            font-size:13px; font-family:inherit; cursor:pointer; outline:none;
+        }
+
+        /* User detail modal */
+        #userModal {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,0.5); z-index:9999;
+            align-items:center; justify-content:center;
+        }
+        #userModal.open { display:flex; }
+        #userModalBox {
+            background:#fff; border-radius:16px; padding:32px;
+            width:92%; max-width:680px; max-height:85vh;
+            overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.2);
+        }
+        #userModalBox h3 { font-size:18px; margin-bottom:20px; display:flex; justify-content:space-between; }
+        #userModalBox h3 button {
+            background:none; border:none; font-size:20px; cursor:pointer; color:#888;
+        }
+        .detail-row { display:flex; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+        .detail-item { flex:1; min-width:160px; background:#f8f9fa; border-radius:8px; padding:12px; }
+        .detail-item label { font-size:11px; color:#888; font-weight:600; display:block; margin-bottom:4px; text-transform:uppercase; }
+        .detail-item span  { font-size:14px; font-weight:600; }
+        .section-title { font-size:14px; font-weight:700; margin:20px 0 12px; color:#444; border-bottom:1px solid #eee; padding-bottom:8px; }
+
+        /* Loading spinner */
+        .spinner { text-align:center; padding:40px; color:#aaa; font-size:14px; }
+        .spinner i { font-size:28px; margin-bottom:12px; display:block; animation:spin 1s linear infinite; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        /* Toast */
+        #adminToast {
+            position:fixed; bottom:24px; left:50%;
+            transform:translateX(-50%) translateY(20px);
+            background:#1d1d1d; color:#fff; padding:10px 22px;
+            border-radius:22px; font-size:14px; z-index:99999;
+            opacity:0; pointer-events:none;
+            transition:opacity 0.25s, transform 0.25s; white-space:nowrap;
+        }
+        #adminToast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+        @media(max-width:768px) {
+            #sidebar { width:200px; }
+            #main { margin-left:200px; padding:16px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════════ -->
+<div id="loginScreen">
+    <div id="loginBox">
+        <h1><span>SHOP</span>LANE</h1>
+        <p>Admin Panel — Enter your secret key to continue</p>
+        <input type="password" id="adminKeyInput" placeholder="Admin Secret Key" autofocus>
+        <button id="loginBtn">Access Admin Panel</button>
+        <div id="loginErr"></div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN APP
+═══════════════════════════════════════════ -->
+<div id="app">
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <div id="sidebarLogo"><span>SHOP</span>LANE <br><small style="font-size:11px;font-weight:400;opacity:0.5;">Admin Panel</small></div>
+        <div id="sidebarNav">
+            <div class="nav-item active" data-page="dashboard"><i class="fas fa-gauge"></i> Dashboard</div>
+            <div class="nav-item" data-page="users"><i class="fas fa-users"></i> Users</div>
+            <div class="nav-item" data-page="orders"><i class="fas fa-box"></i> Orders</div>
+        </div>
+        <div id="sidebarFooter">SHOPLANE © 2024</div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main">
+
+        <div id="topBar">
+            <div>
+                <h2 id="pageTitle">Dashboard</h2>
+                <div class="subtitle" id="pageSubtitle">Overview of your store</div>
+            </div>
+            <button id="logoutBtn"><i class="fas fa-right-from-bracket"></i> Logout</button>
+        </div>
+
+        <!-- ── DASHBOARD PAGE ── -->
+        <div class="page active" id="page-dashboard">
+            <div class="stat-grid" id="statsGrid">
+                <div class="spinner"><i class="fas fa-circle-notch"></i> Loading stats…</div>
+            </div>
+
+            <!-- Order status breakdown -->
+            <div class="card">
+                <div class="card-header"><h3><i class="fas fa-chart-pie"></i> Order Status Breakdown</h3></div>
+                <div style="padding:20px; display:flex; gap:16px; flex-wrap:wrap;" id="statusBreakdown">
+                    <div class="spinner"><i class="fas fa-circle-notch"></i></div>
+                </div>
+            </div>
+
+            <!-- Recent orders -->
+            <div class="card">
+                <div class="card-header"><h3><i class="fas fa-clock"></i> Recent Orders</h3></div>
+                <table id="recentOrdersTable">
+                    <thead><tr>
+                        <th>Order ID</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th>
+                    </tr></thead>
+                    <tbody id="recentOrdersBody">
+                        <tr class="empty-row"><td colspan="5"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ── USERS PAGE ── -->
+        <div class="page" id="page-users">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-users"></i> All Users</h3>
+                    <input type="text" class="search-input" id="userSearch" placeholder="Search by name or email…">
+                </div>
+                <table>
+                    <thead><tr>
+                        <th>User</th><th>Email</th><th>Mobile</th><th>Orders</th><th>Total Spent</th><th>Joined</th><th>Actions</th>
+                    </tr></thead>
+                    <tbody id="usersTableBody">
+                        <tr class="empty-row"><td colspan="7"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>
+                    </tbody>
+                </table>
+                <div class="pagination" id="usersPagination"></div>
+            </div>
+        </div>
+
+        <!-- ── ORDERS PAGE ── -->
+        <div class="page" id="page-orders">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-box"></i> All Orders</h3>
+                    <select class="filter-select" id="orderStatusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="Processing">Processing</option>
+                        <option value="Shipped">Shipped</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <table>
+                    <thead><tr>
+                        <th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th>Update</th>
+                    </tr></thead>
+                    <tbody id="ordersTableBody">
+                        <tr class="empty-row"><td colspan="7"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>
+                    </tbody>
+                </table>
+                <div class="pagination" id="ordersPagination"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- User Detail Modal -->
+<div id="userModal">
+    <div id="userModalBox">
+        <h3>User Details <button onclick="closeUserModal()">×</button></h3>
+        <div id="userModalContent"></div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="adminToast"></div>
+
+<script>
+const API  = 'http://localhost:5000/api/admin';
+var adminKey = '';
+var usersPage  = 1;
+var ordersPage = 1;
+var userSearchTimeout = null;
+
+/* ══ XSS escape helper ══════════════════════════════ */
+function escapeHtml(str) {
+    return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+/* ══ Toast ══════════════════════════════════════════ */
+function toast(msg) {
+    var t = document.getElementById('adminToast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._t);
+    t._t = setTimeout(function() { t.classList.remove('show'); }, 2800);
+}
+
+/* ══ API helper ═════════════════════════════════════ */
+function adminFetch(path, options) {
+    options = options || {};
+    options.headers = Object.assign({}, options.headers || {}, {
+        'Content-Type':  'application/json',
+        'X-Admin-Key':   adminKey
+    });
+    if (options.body && typeof options.body === 'object') {
+        options.body = JSON.stringify(options.body);
+    }
+    return fetch(API + path, options).then(function(r) { return r.json(); });
+}
+
+/* ══ Login ══════════════════════════════════════════ */
+document.getElementById('loginBtn').addEventListener('click', function() {
+    var key = document.getElementById('adminKeyInput').value.trim();
+    if (!key) return;
+
+    adminKey = key;
+    adminFetch('/stats').then(function(res) {
+        if (!res.success) {
+            document.getElementById('loginErr').textContent = 'Invalid admin key. Try again.';
+            adminKey = '';
+            return;
+        }
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        loadDashboard();
+    }).catch(function() {
+        document.getElementById('loginErr').textContent = 'Cannot connect to backend. Is it running?';
+        adminKey = '';
+    });
+});
+
+document.getElementById('adminKeyInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('loginBtn').click();
+});
+
+/* ══ Navigation ═════════════════════════════════════ */
+var pageTitles = {
+    dashboard: ['Dashboard', 'Overview of your store'],
+    users:     ['Users',     'Manage all registered users'],
+    orders:    ['Orders',    'View and update all orders']
+};
+
+document.querySelectorAll('.nav-item').forEach(function(item) {
+    item.addEventListener('click', function() {
+        var page = this.getAttribute('data-page');
+        document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+        document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+        this.classList.add('active');
+        document.getElementById('page-' + page).classList.add('active');
+        document.getElementById('pageTitle').textContent    = pageTitles[page][0];
+        document.getElementById('pageSubtitle').textContent = pageTitles[page][1];
+
+        if (page === 'dashboard') loadDashboard();
+        if (page === 'users')     loadUsers(1);
+        if (page === 'orders')    loadOrders(1);
+    });
+});
+
+document.getElementById('logoutBtn').addEventListener('click', function() {
+    adminKey = '';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('adminKeyInput').value = '';
+});
+
+/* ══ DASHBOARD ══════════════════════════════════════ */
+function loadDashboard() {
+    adminFetch('/stats').then(function(res) {
+        if (!res.success) return;
+        var s = res.stats;
+
+        /* Stat cards */
+        document.getElementById('statsGrid').innerHTML =
+            statCard('fa-users',        'teal',   s.totalUsers,    'Total Users') +
+            statCard('fa-box',          'blue',   s.totalOrders,   'Total Orders') +
+            statCard('fa-indian-rupee-sign', 'green', '₹' + s.totalRevenue.toLocaleString('en-IN'), 'Total Revenue') +
+            statCard('fa-cart-shopping','orange', s.activeCartsCount, 'Active Carts');
+
+        /* Status breakdown */
+        var sb = document.getElementById('statusBreakdown');
+        var sc = s.statusCounts;
+        sb.innerHTML =
+            statusPill('Processing', sc.Processing, '#fff3e0', '#e65100') +
+            statusPill('Shipped',    sc.Shipped,    '#e3f2fd', '#0277bd') +
+            statusPill('Delivered',  sc.Delivered,  '#e8f5e9', '#2e7d32') +
+            statusPill('Cancelled',  sc.Cancelled,  '#fdecea', '#c0392b');
+
+        /* Recent orders */
+        loadOrders(1, true);
+    });
+}
+
+function statCard(icon, color, value, label) {
+    return '<div class="stat-card">' +
+        '<div class="stat-icon ' + color + '"><i class="fas ' + icon + '"></i></div>' +
+        '<div class="stat-info"><strong>' + value + '</strong><span>' + label + '</span></div>' +
+        '</div>';
+}
+
+function statusPill(label, count, bg, color) {
+    return '<div style="background:' + bg + ';color:' + color + ';padding:14px 20px;border-radius:10px;min-width:120px;text-align:center;">' +
+        '<div style="font-size:24px;font-weight:800;">' + count + '</div>' +
+        '<div style="font-size:13px;font-weight:600;margin-top:4px;">' + label + '</div>' +
+        '</div>';
+}
+
+/* ══ USERS ══════════════════════════════════════════ */
+function loadUsers(page, search) {
+    usersPage = page || 1;
+    search = search || document.getElementById('userSearch').value;
+    var url = '/users?page=' + usersPage + '&limit=10' + (search ? '&search=' + encodeURIComponent(search) : '');
+
+    document.getElementById('usersTableBody').innerHTML =
+        '<tr class="empty-row"><td colspan="7"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>';
+
+    adminFetch(url).then(function(res) {
+        var tbody = document.getElementById('usersTableBody');
+        if (!res.success || !res.users.length) {
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No users found</td></tr>';
+            document.getElementById('usersPagination').innerHTML = '';
+            return;
+        }
+
+        tbody.innerHTML = res.users.map(function(u) {
+            return '<tr>' +
+                '<td><div class="avatar-cell"><div class="avatar">' + escapeHtml(u.name.charAt(0).toUpperCase()) + '</div>' +
+                '<div><strong>' + escapeHtml(u.name) + '</strong></div></div></td>' +
+                '<td>' + escapeHtml(u.email) + '</td>' +
+                '<td>' + escapeHtml(u.mobile || '—') + '</td>' +
+                '<td><strong>' + u.orderCount + '</strong></td>' +
+                '<td>₹' + (u.totalSpent || 0).toLocaleString('en-IN') + '</td>' +
+                '<td>' + new Date(u.createdAt).toLocaleDateString('en-IN') + '</td>' +
+                '<td>' +
+                    '<button class="action-btn" onclick="viewUser(\'' + escapeHtml(u.id) + '\')"><i class="fas fa-eye"></i> View</button>' +
+                    '<button class="action-btn danger" onclick="deleteUser(\'' + escapeHtml(u.id) + '\', \'' + escapeHtml(u.name).replace(/'/g, '&#39;') + '\')"><i class="fas fa-trash"></i></button>' +
+                '</td>' +
+            '</tr>';
+        }).join('');
+
+        renderPagination('usersPagination', res.page, res.pages, function(p) { loadUsers(p); });
+    });
+}
+
+/* User search with debounce */
+document.getElementById('userSearch').addEventListener('input', function() {
+    clearTimeout(userSearchTimeout);
+    var val = this.value;
+    userSearchTimeout = setTimeout(function() { loadUsers(1, val); }, 400);
+});
+
+/* View user detail */
+function viewUser(id) {
+    document.getElementById('userModalContent').innerHTML =
+        '<div class="spinner"><i class="fas fa-circle-notch"></i> Loading…</div>';
+    document.getElementById('userModal').classList.add('open');
+
+    adminFetch('/users/' + id).then(function(res) {
+        if (!res.success) {
+            document.getElementById('userModalContent').innerHTML = '<p style="color:#e74c3c">Failed to load user.</p>';
+            return;
+        }
+        var u = res.user;
+        var html =
+            '<div class="detail-row">' +
+                detailItem('Name',    u.name) +
+                detailItem('Email',   u.email) +
+                detailItem('Mobile',  u.mobile  || '—') +
+                detailItem('Address', u.address || '—') +
+                detailItem('DOB',     u.dob     || '—') +
+                detailItem('Joined',  new Date(u.createdAt).toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric'})) +
+            '</div>';
+
+        /* Orders */
+        html += '<div class="section-title"><i class="fas fa-box"></i> Orders (' + res.orders.length + ')</div>';
+        if (res.orders.length) {
+            html += '<table style="width:100%;font-size:13px;"><thead><tr>' +
+                '<th style="padding:8px;background:#f8f9fa;text-align:left;">Order ID</th>' +
+                '<th style="padding:8px;background:#f8f9fa;text-align:left;">Items</th>' +
+                '<th style="padding:8px;background:#f8f9fa;text-align:left;">Total</th>' +
+                '<th style="padding:8px;background:#f8f9fa;text-align:left;">Status</th>' +
+                '<th style="padding:8px;background:#f8f9fa;text-align:left;">Date</th>' +
+                '</tr></thead><tbody>';
+            res.orders.forEach(function(o) {
+                html += '<tr>' +
+                    '<td style="padding:8px;border-top:1px solid #f5f5f5;">#' + o.orderId + '</td>' +
+                    '<td style="padding:8px;border-top:1px solid #f5f5f5;">' + o.items.length + ' item(s)</td>' +
+                    '<td style="padding:8px;border-top:1px solid #f5f5f5;">₹' + o.total + '</td>' +
+                    '<td style="padding:8px;border-top:1px solid #f5f5f5;"><span class="badge ' + o.status + '">' + o.status + '</span></td>' +
+                    '<td style="padding:8px;border-top:1px solid #f5f5f5;">' + new Date(o.createdAt).toLocaleDateString('en-IN') + '</td>' +
+                    '</tr>';
+            });
+            html += '</tbody></table>';
+        } else {
+            html += '<p style="color:#aaa;font-size:13px;">No orders yet.</p>';
+        }
+
+        /* Cart */
+        html += '<div class="section-title"><i class="fas fa-cart-shopping"></i> Current Cart (' + res.cart.length + ' items)</div>';
+        if (res.cart.length) {
+            html += '<ul style="list-style:none;font-size:13px;">';
+            res.cart.forEach(function(item) {
+                html += '<li style="padding:6px 0;border-bottom:1px solid #f5f5f5;display:flex;justify-content:space-between;">' +
+                    '<span>' + item.name + ' × ' + item.qty + '</span>' +
+                    '<span>₹' + (item.price * item.qty) + '</span></li>';
+            });
+            html += '</ul>';
+        } else { html += '<p style="color:#aaa;font-size:13px;">Cart is empty.</p>'; }
+
+        /* Wishlist */
+        html += '<div class="section-title"><i class="fas fa-heart"></i> Wishlist (' + res.wishlist.length + ' items)</div>';
+        if (res.wishlist.length) {
+            html += '<ul style="list-style:none;font-size:13px;">';
+            res.wishlist.forEach(function(item) {
+                html += '<li style="padding:6px 0;border-bottom:1px solid #f5f5f5;display:flex;justify-content:space-between;">' +
+                    '<span>' + item.name + '</span><span>₹' + item.price + '</span></li>';
+            });
+            html += '</ul>';
+        } else { html += '<p style="color:#aaa;font-size:13px;">Wishlist is empty.</p>'; }
+
+        document.getElementById('userModalContent').innerHTML = html;
+    });
+}
+
+function detailItem(label, value) {
+    return '<div class="detail-item"><label>' + escapeHtml(label) + '</label><span>' + escapeHtml(value) + '</span></div>';
+}
+
+function closeUserModal() {
+    document.getElementById('userModal').classList.remove('open');
+}
+document.getElementById('userModal').addEventListener('click', function(e) {
+    if (e.target === this) closeUserModal();
+});
+
+/* Delete user */
+function deleteUser(id, name) {
+    if (!confirm('Delete user "' + name + '"? This will also delete their orders, cart and wishlist.')) return;
+    adminFetch('/users/' + id, { method: 'DELETE' }).then(function(res) {
+        if (res.success) { toast('User deleted'); loadUsers(usersPage); }
+        else toast('Error: ' + res.message);
+    });
+}
+
+/* ══ ORDERS ═════════════════════════════════════════ */
+function loadOrders(page, dashboardMode) {
+    ordersPage = page || 1;
+    var status = dashboardMode ? '' : (document.getElementById('orderStatusFilter').value || '');
+    var limit  = dashboardMode ? 5 : 10;
+    var url    = '/orders?page=' + ordersPage + '&limit=' + limit + (status ? '&status=' + status : '');
+    var tbodyId = dashboardMode ? 'recentOrdersBody' : 'ordersTableBody';
+
+    document.getElementById(tbodyId).innerHTML =
+        '<tr class="empty-row"><td colspan="' + (dashboardMode ? 5 : 7) + '"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>';
+
+    adminFetch(url).then(function(res) {
+        var tbody = document.getElementById(tbodyId);
+        if (!res.success || !res.orders.length) {
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="' + (dashboardMode ? 5 : 7) + '">No orders found</td></tr>';
+            if (!dashboardMode) document.getElementById('ordersPagination').innerHTML = '';
+            return;
+        }
+
+        if (dashboardMode) {
+            tbody.innerHTML = res.orders.map(function(o) {
+                return '<tr>' +
+                    '<td><strong>#' + escapeHtml(o.orderId) + '</strong></td>' +
+                    '<td>' + (o.user ? escapeHtml(o.user.name) : '—') + '</td>' +
+                    '<td>₹' + o.total.toLocaleString('en-IN') + '</td>' +
+                    '<td><span class="badge ' + escapeHtml(o.status) + '">' + escapeHtml(o.status) + '</span></td>' +
+                    '<td>' + new Date(o.createdAt).toLocaleDateString('en-IN') + '</td>' +
+                    '</tr>';
+            }).join('');
+        } else {
+            tbody.innerHTML = res.orders.map(function(o) {
+                var statusOptions = ['Processing','Shipped','Delivered','Cancelled'].map(function(s) {
+                    return '<option value="' + s + '"' + (o.status === s ? ' selected' : '') + '>' + s + '</option>';
+                }).join('');
+
+                return '<tr>' +
+                    '<td><strong>#' + escapeHtml(o.orderId) + '</strong></td>' +
+                    '<td>' + (o.user ? '<div><strong>' + escapeHtml(o.user.name) + '</strong><div style="font-size:12px;color:#888;">' + escapeHtml(o.user.email) + '</div></div>' : '—') + '</td>' +
+                    '<td>' + o.items.length + ' item(s)<div style="font-size:12px;color:#888;">' + (o.items[0] ? escapeHtml(o.items[0].name) : '') + (o.items.length > 1 ? ' +' + (o.items.length-1) + ' more' : '') + '</div></td>' +
+                    '<td><strong>₹' + o.total.toLocaleString('en-IN') + '</strong></td>' +
+                    '<td><span class="badge ' + escapeHtml(o.status) + '">' + escapeHtml(o.status) + '</span></td>' +
+                    '<td>' + new Date(o.createdAt).toLocaleDateString('en-IN') + '</td>' +
+                    '<td><select class="status-select" onchange="updateOrderStatus(\'' + escapeHtml(o._id) + '\', this.value, this)">' + statusOptions + '</select></td>' +
+                    '</tr>';
+            }).join('');
+            renderPagination('ordersPagination', res.page, res.pages, function(p) { loadOrders(p); });
+        }
+    });
+}
+
+function updateOrderStatus(orderId, status, selectEl) {
+    adminFetch('/orders/' + orderId + '/status', {
+        method: 'PUT',
+        body: { status: status }
+    }).then(function(res) {
+        if (res.success) {
+            toast('Order status updated to ' + status);
+            /* Update badge in same row */
+            var row = selectEl.closest('tr');
+            var badge = row.querySelector('.badge');
+            if (badge) { badge.className = 'badge ' + status; badge.textContent = status; }
+        } else {
+            toast('Error: ' + res.message);
+        }
+    });
+}
+
+/* Filter orders */
+document.getElementById('orderStatusFilter').addEventListener('change', function() {
+    loadOrders(1);
+});
+
+/* ══ Pagination helper ══════════════════════════════ */
+function renderPagination(containerId, current, total, onPage) {
+    var el = document.getElementById(containerId);
+    if (total <= 1) { el.innerHTML = ''; return; }
+    var html = '<span>Page ' + current + ' of ' + total + '</span>';
+    html += '<button class="page-btn" ' + (current <= 1 ? 'disabled' : '') + ' onclick="(' + onPage.toString() + ')(' + (current-1) + ')">‹ Prev</button>';
+    html += '<button class="page-btn" ' + (current >= total ? 'disabled' : '') + ' onclick="(' + onPage.toString() + ')(' + (current+1) + ')">Next ›</button>';
+    el.innerHTML = html;
+}
+</script>
+
+<script src="js/i18n.js"></script>
+</body>
+</html>

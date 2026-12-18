@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | ShopLane</title>
+    <link rel="icon" href="https://yt3.ggpht.com/a/AGF-l78km1YyNXmF0r3-0CycCA0HLA_i6zYn_8NZEg=s900-c-k-c0xffffffff-no-rj-mo">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/contetDetails.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<div id="siteHeader"></div>
+
+<div id="containerProduct">
+    <!-- JS rendered -->
+</div>
+
+<div id="siteFooter"></div>
+<div class="pd-toast" id="pdToast"></div>
+
+<script src="js/auth.js"></script>
+<script>
+    function loadFragment(file, id) {
+        var xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function () {
+            if (this.readyState === 4 && this.status === 200)
+                document.getElementById(id).innerHTML = this.responseText;
+        };
+        xhr.open('GET', file, true);
+        xhr.send();
+    }
+    loadFragment('header.html', 'siteHeader');
+    loadFragment('footer.html', 'siteFooter');
+</script>
+<script src="js/i18n.js"></script>
+<script src="contentDetails.js"></script>
+
+<!-- AI Chatbot -->
+<link rel="stylesheet" href="css/chatbot.css">
+<script src="js/chatbot.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<header>
+
+<div id="container">
+
+    <!-- SHOP NAME -->
+    <div id="shopName">
+        <a href="index.html">
+            <b>SHOP</b>LANE
+        </a>
+    </div>
+
+    <!-- COLLECTION -->
+    <div id="collection">
+        <div id="clothing">
+            <a href="index.html#containerClothing">CLOTHING</a>
+        </div>
+        <div id="accessories">
+            <a href="index.html#containerAccessories">ACCESSORIES</a>
+        </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div id="search">
+        <i class="fa-solid fa-magnifying-glass search"></i>
+        <input
+            type="text"
+            id="input"
+            name="searchBox"
+            placeholder="Search for Clothing and Accessories">
+    </div>
+
+    <!-- USER SECTION -->
+    <div id="user">
+        <a href="cart.html" id="cartLink" style="position:relative;">
+            <i class="fa-solid fa-cart-shopping addedToCart"></i>
+            <div id="badge" style="display:none;">0</div>
+        </a>
+
+        <!-- Guest: show login icon -->
+        <a href="login.html" id="headerLoginLink" title="Login">
+            <i class="fa-solid fa-circle-user userIcon"></i>
+        </a>
+
+        <!-- Logged-in: user dropdown (hidden until auth check) -->
+        <div id="headerUserMenu" style="display:none; position:relative;">
+            <button id="headerUserBtn" title="My Account" style="
+                background:none; border:none; cursor:pointer;
+                display:flex; align-items:center; gap:6px;
+                color:inherit; font-size:14px; font-family:inherit; padding:4px 0;">
+                <span id="headerAvatar" class="header-avatar" aria-hidden="true">
+                    <img id="headerAvatarImage" alt="" />
+                    <span id="headerAvatarInitial"></span>
+                </span>
+                <span id="headerUserName" style="max-width:90px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+                <i class="fa-solid fa-chevron-down" style="font-size:10px; opacity:0.7;"></i>
+            </button>
+            <div id="headerDropdown" style="
+                display:none;
+                position:absolute; right:0; top:calc(100% + 8px);
+                background:#fff; border:1px solid #e0e0e0;
+                border-radius:10px; min-width:180px;
+                box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+                z-index:9999; overflow:hidden;">
+                <a href="dashboard.html" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#1d1d1d;text-decoration:none;font-size:14px;border-bottom:1px solid #f0f0f0;">
+                    <i class="fa-solid fa-gauge" style="color:var(--color-primary);width:16px;"></i> Dashboard
+                </a>
+                <a href="profile.html" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#1d1d1d;text-decoration:none;font-size:14px;border-bottom:1px solid #f0f0f0;">
+                    <i class="fa-solid fa-user" style="color:var(--color-primary);width:16px;"></i> My Profile
+                </a>
+                <a href="orders.html" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#1d1d1d;text-decoration:none;font-size:14px;border-bottom:1px solid #f0f0f0;">
+                    <i class="fa-solid fa-box" style="color:var(--color-primary);width:16px;"></i> My Orders
+                </a>
+                <a href="wishlist.html" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#1d1d1d;text-decoration:none;font-size:14px;border-bottom:1px solid #f0f0f0;">
+                    <i class="fa-solid fa-heart" style="color:var(--color-primary);width:16px;"></i> Wishlist
+                </a>
+                <a href="settings.html" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#1d1d1d;text-decoration:none;font-size:14px;border-bottom:1px solid #f0f0f0;">
+                    <i class="fa-solid fa-gear" style="color:var(--color-primary);width:16px;"></i> Settings
+                </a>
+                <button id="headerLogoutBtn" style="
+                    display:flex;align-items:center;gap:10px;
+                    padding:12px 16px;color:#e74c3c;background:none;
+                    border:none;font-size:14px;font-family:inherit;
+                    cursor:pointer;width:100%;text-align:left;">
+                    <i class="fa-solid fa-right-from-bracket" style="width:16px;"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</header>

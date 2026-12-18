@@ -1,0 +1,208 @@
+<div id="mainContainer">
+
+    <!-- FILTER BAR -->
+    <div id="filterBar">
+
+        <div id="filterSearchWrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="filterSearch" type="search" placeholder="Search products…" aria-label="Search products">
+        </div>
+
+        <!-- Category pills -->
+        <div id="filterCats">
+            <button class="filter-cat-btn active" data-cat="all">All</button>
+            <button class="filter-cat-btn" data-cat="clothing">Clothing</button>
+            <button class="filter-cat-btn" data-cat="accessories">Accessories</button>
+        </div>
+
+        <!-- Sort -->
+        <select id="filterSort">
+            <option value="default">Sort: Default</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name-asc">Name: A → Z</option>
+        </select>
+
+        <!-- Clear -->
+        <button id="filterClear" title="Clear all filters">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+        </button>
+
+    </div>
+
+    <!-- Result count -->
+    <p id="filterResultCount"></p>
+
+    <!-- No results -->
+    <div id="noResults" style="display:none; text-align:center; padding:60px 20px;">
+        <i class="fa-solid fa-face-frown" style="font-size:50px; color:#ccc; margin-bottom:16px; display:block;"></i>
+        <h3 style="font-weight:300; color:#888;">No products found</h3>
+        <p style="color:#aaa; margin-top:8px;">Try a different search or reset filters.</p>
+    </div>
+
+    <h1>Clothing for Men and Women</h1>
+    <div id="containerClothing"></div>
+
+    <h1>Accessories for Men and Women</h1>
+    <div id="containerAccessories"></div>
+
+</div>
+
+<!-- Toast -->
+<div id="contentToast"></div>
+
+<style>
+/* ---- Filter Bar ---- */
+#filterBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--color-surface, #fff);
+    border: 1px solid var(--color-border, #eee);
+    border-radius: 12px;
+    margin: 20px 0 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+#filterSearchWrap {
+    position: relative;
+    flex: 1;
+    min-width: 180px;
+}
+#filterSearchWrap i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    font-size: 14px;
+}
+#filterSearch {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    border: 1px solid var(--color-border-input, #ddd);
+    border-radius: 8px;
+    font-size: 14px;
+    background: var(--color-bg, #f9f9f9);
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+#filterSearch:focus { border-color: var(--color-primary); }
+
+#filterCats { display: flex; gap: 6px; }
+.filter-cat-btn {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1.5px solid var(--color-primary);
+    background: transparent;
+    color: var(--color-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, color 0.2s;
+    width: auto;
+    height: auto;
+}
+.filter-cat-btn.active,
+.filter-cat-btn:hover {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+#filterSort {
+    padding: 9px 12px;
+    border: 1px solid var(--color-border-input, #ddd);
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-family: inherit;
+    background: var(--color-bg, #f9f9f9);
+    cursor: pointer;
+    outline: none;
+    width: auto;
+    height: auto;
+    color: var(--color-text, #1d1d1d);
+}
+
+#filterClear {
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    background: #f5f5f5;
+    color: #555;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: auto;
+    height: auto;
+    transition: background 0.2s;
+}
+#filterClear:hover { background: #eaeaea; }
+
+#filterResultCount {
+    font-size: 13px;
+    color: #888;
+    margin: 0 0 4px 4px;
+}
+
+/* ---- Wishlist button on cards ---- */
+#box { position: relative; }
+.wl-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    background: rgba(255,255,255,0.92) !important;
+    border: none !important;
+    cursor: pointer;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #aaa;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    transition: color 0.2s, transform 0.15s;
+    z-index: 2;
+    padding: 0 !important;
+}
+.wl-btn:hover { transform: scale(1.12); }
+.wl-btn.wishlisted { color: #e74c3c !important; }
+.wl-btn.wishlisted i { font-weight: 900; }
+
+/* ---- Toast ---- */
+#contentToast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #1d1d1d;
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 22px;
+    font-size: 14px;
+    z-index: 9997;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    white-space: nowrap;
+}
+#contentToast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 600px) {
+    #filterBar { gap: 8px; padding: 12px; }
+    #filterCats { flex-wrap: wrap; }
+    .filter-cat-btn { padding: 6px 12px; font-size: 12px; }
+}
+</style>

@@ -1,0 +1,195 @@
+/* ==========================================
+        SHOPLANE ORDER SUCCESS PAGE
+========================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+body,input,button,textarea,select,h1,h2,h3,h4,h5,h6,p,a,span,div{
+    font-family:'Lato',sans-serif;
+}
+
+body{
+    background:#f5f5f5;
+    color:#1d1d1d;
+}
+
+/* Main Container */
+
+#orderContainer{
+    width:94%;
+    max-width:1300px;
+    margin:auto;
+    padding:80px 0 70px;
+    display:flex;
+    justify-content:center;
+}
+
+/* Success Card */
+
+#aboutCheck{
+    width:760px;
+    background:#fff;
+    border:1px solid #ececec;
+    border-radius:5px;
+    box-shadow:0 1px 5px rgba(0,0,0,.06);
+    padding:50px;
+    text-align:center;
+}
+
+/* Success Icon */
+
+#orderContainer i{
+    font-size:90px;
+    color:rgb(3,122,122);
+    margin-bottom:25px;
+}
+
+/* Heading */
+
+#aboutCheck h1{
+    font-size:42px;
+    font-weight:300;
+    color:#1d1d1d;
+    margin-bottom:18px;
+    letter-spacing:.5px;
+}
+
+/* Description */
+
+#aboutCheck p{
+    font-size:17px;
+    color:#666;
+    line-height:30px;
+    margin-bottom:40px;
+}
+
+/* ===========================
+        Button Group
+=========================== */
+
+.button-group{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:18px;
+    flex-wrap:wrap;
+}
+
+/* Common Button */
+
+.button-group a,
+#orderContainer>a{
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    min-width:200px;
+    height:48px;
+    padding:0 30px;
+    text-decoration:none;
+    border-radius:4px;
+    font-size:16px;
+    font-weight:600;
+    transition:.25s;
+}
+
+/* Home Button */
+
+.home-btn{
+    background:rgb(3,122,122);
+    color:#fff;
+}
+
+.home-btn:hover{
+    background:rgb(3,94,94);
+}
+
+/* Dashboard Button */
+
+.dashboard-btn{
+    background:#fff;
+    color:rgb(3,122,122);
+    border:1px solid rgb(3,122,122);
+}
+
+.dashboard-btn:hover{
+    background:rgb(3,122,122);
+    color:#fff;
+}
+
+/* Single Button */
+
+#orderContainer>a{
+    background:rgb(3,122,122);
+    color:#fff;
+}
+
+#orderContainer>a:hover{
+    background:rgb(3,94,94);
+}
+
+/* Divider */
+
+.divider{
+    width:100%;
+    height:1px;
+    background:#ececec;
+    margin:30px 0;
+}
+
+/* Responsive */
+
+@media(max-width:768px){
+
+#orderContainer{
+    width:95%;
+    padding-top:95px;
+}
+
+#aboutCheck{
+    width:100%;
+    padding:35px 25px;
+}
+
+#orderContainer i{
+    font-size:72px;
+}
+
+#aboutCheck h1{
+    font-size:34px;
+}
+
+#aboutCheck p{
+    font-size:16px;
+    line-height:28px;
+}
+
+.button-group{
+    flex-direction:column;
+}
+
+.button-group a,
+#orderContainer>a{
+    width:100%;
+    min-width:100%;
+}
+
+}
+
+@media(max-width:480px){
+
+#aboutCheck h1{
+    font-size:30px;
+}
+
+#orderContainer i{
+    font-size:64px;
+}
+
+#aboutCheck{
+    padding:30px 20px;
+}
+
+}

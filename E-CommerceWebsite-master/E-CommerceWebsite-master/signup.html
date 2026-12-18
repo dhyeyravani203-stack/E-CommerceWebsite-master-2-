@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup | ShopLane</title>
+
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/signup.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        .error-msg {
+            background: #fdecea;
+            color: #c0392b;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            margin-bottom: 14px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .error-msg.visible { display: flex; }
+        button[type="submit"]:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .password-strength {
+            height: 4px;
+            border-radius: 4px;
+            margin-top: 6px;
+            background: #eee;
+            transition: background 0.3s;
+        }
+        .password-strength.weak   { background: #e74c3c; }
+        .password-strength.medium { background: #f39c12; }
+        .password-strength.strong { background: #27ae60; }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="signup-box">
+
+        <div class="logo">
+            <a href="index.html"><span>SHOP</span>LANE</a>
+        </div>
+
+        <h2>Create Account</h2>
+        <p>Join ShopLane and start shopping</p>
+
+        <div class="error-msg" id="signupError">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="signupErrorText"></span>
+        </div>
+
+        <form id="signupForm" novalidate>
+
+            <div class="input-box">
+                <i class="fa-solid fa-user"></i>
+                <input
+                    type="text"
+                    id="signupName"
+                    placeholder="Full Name"
+                    autocomplete="name"
+                    required>
+            </div>
+
+            <div class="input-box">
+                <i class="fa-solid fa-envelope"></i>
+                <input
+                    type="email"
+                    id="signupEmail"
+                    placeholder="Email Address"
+                    autocomplete="email"
+                    required>
+            </div>
+
+            <div class="input-box">
+                <i class="fa-solid fa-phone"></i>
+                <input
+                    type="tel"
+                    id="signupMobile"
+                    placeholder="Mobile Number"
+                    autocomplete="tel"
+                    required>
+            </div>
+
+            <div class="input-box">
+                <i class="fa-solid fa-lock"></i>
+                <input
+                    type="password"
+                    id="signupPassword"
+                    placeholder="Password (min 6 characters)"
+                    autocomplete="new-password"
+                    required>
+                <div class="password-strength" id="passwordStrength"></div>
+            </div>
+
+            <div class="input-box">
+                <i class="fa-solid fa-lock"></i>
+                <input
+                    type="password"
+                    id="signupConfirm"
+                    placeholder="Confirm Password"
+                    autocomplete="new-password"
+                    required>
+            </div>
+
+            <button type="submit" id="signupBtn">Create Account</button>
+
+        </form>
+
+        <div class="login">
+            Already have an account?
+            <a href="login.html">Login</a>
+        </div>
+
+        <div class="back">
+            <a href="index.html">← Back to Home</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/i18n.js"></script>
+<script>
+(function () {
+    // If already logged in, skip signup
+    if (Auth.getUser()) {
+        window.location.href = 'dashboard.html';
+        return;
+    }
+
+    function showError(msg) {
+        var el = document.getElementById('signupError');
+        document.getElementById('signupErrorText').textContent = msg;
+        el.classList.add('visible');
+    }
+    function hideError() {
+        document.getElementById('signupError').classList.remove('visible');
+    }
+
+    // Password strength indicator
+    document.getElementById('signupPassword').addEventListener('input', function () {
+        var val = this.value;
+        var bar = document.getElementById('passwordStrength');
+        if (!val) { bar.className = 'password-strength'; return; }
+        if (val.length < 6) { bar.className = 'password-strength weak'; return; }
+        var strong = /[A-Z]/.test(val) && /[0-9]/.test(val) && val.length >= 8;
+        bar.className = 'password-strength ' + (strong ? 'strong' : 'medium');
+    });
+
+    document.getElementById('signupForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        hideError();
+
+        var name     = document.getElementById('signupName').value.trim();
+        var email    = document.getElementById('signupEmail').value.trim();
+        var mobile   = document.getElementById('signupMobile').value.trim();
+        var password = document.getElementById('signupPassword').value.trim();
+        var confirm  = document.getElementById('signupConfirm').value.trim();
+        var btn      = document.getElementById('signupBtn');
+
+        btn.disabled = true;
+        btn.textContent = 'Creating account…';
+
+        Auth.register(name, email, mobile, password, confirm).then(function(result) {
+            if (!result.success) {
+                showError(result.message || 'Registration failed. Please try again.');
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+                return;
+            }
+            // User is already logged in (token + session stored by Auth.register), go straight to dashboard
+            window.location.href = 'dashboard.html';
+        });
+    });
+})();
+</script>
+
+</body>
+</html>

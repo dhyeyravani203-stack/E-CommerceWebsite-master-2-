@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wishlist | ShopLane</title>
+    <link rel="icon" href="https://yt3.ggpht.com/a/AGF-l78km1YyNXmF0r3-0CycCA0HLA_i6zYn_8NZEg=s900-c-k-c0xffffffff-no-rj-mo">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/wishlist.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .toast {
+            position: fixed; bottom: 90px; left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: #1d1d1d; color: #fff; padding: 10px 22px;
+            border-radius: 22px; font-size: 14px; z-index: 9997;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s; white-space: nowrap;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .empty-state { text-align: center; padding: 80px 20px; grid-column: 1/-1; }
+        .empty-state i { font-size: 60px; color: #e0e0e0; display: block; margin-bottom: 20px; }
+        .empty-state h3 { font-weight: 300; color: #888; margin-bottom: 10px; }
+        .empty-state a {
+            display: inline-block; margin-top: 20px;
+            background: var(--color-primary); color: #fff;
+            padding: 12px 28px; border-radius: 8px; text-decoration: none; font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="siteHeader"></div>
+
+<div class="container">
+    <div class="page-header">
+        <div class="breadcrumb">
+            <a href="index.html">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="dashboard.html">Dashboard</a>
+            <i class="fas fa-chevron-right"></i>
+            Wishlist
+        </div>
+        <h1><i class="fas fa-heart"></i> My Wishlist</h1>
+        <p class="subtitle" id="wishlistSubtitle">Products you've saved for later.</p>
+    </div>
+
+    <div class="products" id="wishlistGrid">
+        <!-- JS rendered -->
+    </div>
+
+    <div class="nav-links">
+        <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        <a href="index.html" class="shop-btn"><i class="fas fa-store"></i> Continue Shopping</a>
+    </div>
+</div>
+
+<div id="siteFooter"></div>
+<div class="toast" id="toast"></div>
+
+<script src="js/auth.js"></script>
+<script>
+(function () {
+    var API_BASE = 'http://localhost:5000/api';
+
+    function waitForAuth(cb) {
+        if (typeof Auth !== 'undefined') cb();
+        else setTimeout(function () { waitForAuth(cb); }, 50);
+    }
+
+    waitForAuth(function () {
+        if (!Auth.requireAuth()) return;
+
+        var token = localStorage.getItem('shoplane_token');
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._t);
+            t._t = setTimeout(function () { t.classList.remove('show'); }, 2500);
+        }
+
+        /* Add item to backend cart */
+        function addToBackendCart(item) {
+            return fetch(API_BASE + '/cart', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+                body: JSON.stringify({
+                    productId: item.productId || item.id,
+                    name: item.name,
+                    brand: item.brand || '',
+                    price: Number(item.price),
+                    preview: item.preview || '',
+                    quantity: 1
+                })
+            }).then(function (response) {
+                return response.json().then(function (data) {
+                    if (!response.ok || !data.success) throw new Error(data.message || 'Could not add item to cart.');
+                });
+            });
+        }
+
+        /* Remove from backend wishlist */
+        function removeFromWishlist(productId) {
+            return fetch(API_BASE + '/wishlist/' + encodeURIComponent(productId), {
+                method: 'DELETE',
+                headers: { Authorization: 'Bearer ' + token }
+            }).then(function (response) {
+                return response.json().then(function (data) {
+                    if (!response.ok || !data.success) throw new Error(data.message || 'Could not remove wishlist item.');
+                });
+            });
+        }
+
+        /* Render */
+        function render(items) {
+            var grid = document.getElementById('wishlistGrid');
+            var sub  = document.getElementById('wishlistSubtitle');
+            grid.innerHTML = '';
+
+            if (sub) sub.textContent = items.length + ' item' + (items.length !== 1 ? 's' : '') + ' saved';
+
+            if (!items.length) {
+                grid.innerHTML =
+                    '<div class="empty-state">' +
+                    '<i class="fas fa-heart-crack"></i>' +
+                    '<h3>Your wishlist is empty</h3>' +
+                    '<p style="color:#aaa;">Save items you love and come back later.</p>' +
+                    '<a href="index.html"><i class="fas fa-store"></i> Browse Products</a>' +
+                    '</div>';
+                return;
+            }
+
+            items.forEach(function (p) {
+                var pid  = p.productId || p.id;
+                var card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML =
+                    '<div class="card-img-wrap">' +
+                        '<a href="contentDetails.html?' + pid + '">' +
+                            '<img src="' + p.preview + '" alt="' + p.name + '" loading="lazy">' +
+                        '</a>' +
+                        '<button class="remove-icon" data-id="' + pid + '" title="Remove">' +
+                            '<i class="fas fa-times"></i>' +
+                        '</button>' +
+                    '</div>' +
+                    '<div class="card-body">' +
+                        '<h3>' + p.name + '</h3>' +
+                        '<p class="brand" style="color:#888;font-size:13px;margin:2px 0 6px;">' + (p.brand || '') + '</p>' +
+                        '<p class="price">₹' + p.price + '</p>' +
+                        '<div class="buttons">' +
+                            '<button class="add-cart-btn">' +
+                                '<i class="fas fa-shopping-cart"></i> Add to Cart' +
+                            '</button>' +
+                            '<button class="remove remove-btn" data-id="' + pid + '">' +
+                                '<i class="fas fa-trash"></i> Remove' +
+                            '</button>' +
+                        '</div>' +
+                    '</div>';
+
+                card.querySelectorAll('.remove-icon, .remove-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        var id = this.getAttribute('data-id');
+                        btn.disabled = true;
+                        removeFromWishlist(id).then(function () {
+                            card.remove();
+                            showToast('Removed from wishlist');
+                            var remaining = document.querySelectorAll('#wishlistGrid .card').length;
+                            var sub2 = document.getElementById('wishlistSubtitle');
+                            if (sub2) sub2.textContent = remaining + ' item' + (remaining !== 1 ? 's' : '') + ' saved';
+                            if (!remaining) render([]);
+                        }).catch(function (error) {
+                            btn.disabled = false;
+                            showToast(error.message || 'Could not remove wishlist item.');
+                        });
+                    });
+                });
+
+                card.querySelector('.add-cart-btn').addEventListener('click', function () {
+                    var button = this;
+                    button.disabled = true;
+                    addToBackendCart(p).then(function () {
+                        showToast('Added to cart!');
+                    }).catch(function (error) {
+                        showToast(error.message || 'Could not add item to cart.');
+                    }).then(function () {
+                        button.disabled = false;
+                    });
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        /* Load from backend */
+        function loadWishlist() {
+            if (!token) { render([]); return; }
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', API_BASE + '/wishlist', true);
+            xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4) return;
+                try {
+                    var data = JSON.parse(xhr.responseText);
+                    if (!data.success) throw new Error(data.message || 'Could not load your wishlist.');
+                    render(data.items || []);
+                } catch (e) {
+                    document.getElementById('wishlistGrid').textContent = e.message || 'Could not read your wishlist.';
+                }
+            };
+            xhr.onerror = function () {
+                document.getElementById('wishlistGrid').textContent = 'Could not reach the backend to load your wishlist.';
+            };
+            xhr.send();
+        }
+
+        loadWishlist();
+    });
+})();
+</script>
+<script src="js/i18n.js"></script>
+<script src="js/fragments.js"></script>
+
+<!-- AI Chatbot -->
+<link rel="stylesheet" href="css/chatbot.css">
+<script src="js/chatbot.js"></script>
+
+</body>
+</html>

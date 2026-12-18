@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | ShopLane</title>
+    <link rel="icon" href="https://yt3.ggpht.com/a/AGF-l78km1YyNXmF0r3-0CycCA0HLA_i6zYn_8NZEg=s900-c-k-c0xffffffff-no-rj-mo">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/orders.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .order-items-list { margin: 8px 0 0; padding: 0; list-style: none; }
+        .order-items-list li {
+            font-size: 13px; color: #555;
+            display: flex; align-items: center; gap: 10px;
+            padding: 7px 0; border-top: 1px solid #f0f0f0;
+        }
+        .order-items-list li img {
+            flex: 0 0 42px; width: 42px; height: 48px;
+            border-radius: 4px; object-fit: cover; margin: 0;
+        }
+        .order-items-title { margin: 14px 0 3px; font-size: 14px; font-weight: 700; }
+        .order-item-info { flex: 1; min-width: 0; }
+        .order-item-name { display: block; color: #333; font-weight: 600; overflow-wrap: anywhere; }
+        .order-item-meta { display: block; color: #777; font-size: 12px; margin-top: 3px; }
+        .order-item-total { white-space: nowrap; color: #333; }
+        .order-item-cancelled .order-item-name,
+        .order-item-cancelled .order-item-meta,
+        .order-item-cancelled .order-item-total { color: #999; text-decoration: line-through; }
+        .cancel-order-btn, .cancel-item-btn {
+            border: 1px solid #c0392b; border-radius: 5px; background: #fff;
+            color: #c0392b; padding: 7px 11px; font: inherit; font-size: 12px;
+            font-weight: 600; cursor: pointer;
+        }
+        .cancel-order-btn:hover, .cancel-item-btn:hover { background: #c0392b; color: #fff; }
+        .cancel-order-btn:disabled, .cancel-item-btn:disabled { opacity: .55; cursor: wait; }
+        .order-item-actions { margin-left: auto; }
+        @media (max-width: 900px) {
+            .order-items-list { width: 100%; text-align: left; }
+        }
+        .empty-state {
+            text-align: center; padding: 80px 20px;
+        }
+        .empty-state i { font-size: 60px; color: #e0e0e0; display: block; margin-bottom: 20px; }
+        .empty-state h3 { font-weight: 300; color: #888; margin-bottom: 8px; }
+        .empty-state a {
+            display: inline-block; margin-top: 20px;
+            background: var(--color-primary); color: #fff;
+            padding: 12px 28px; border-radius: 8px; text-decoration: none; font-size: 15px;
+        }
+        .order-badge {
+            display: inline-block; font-size: 12px; font-weight: 700;
+            padding: 3px 10px; border-radius: 20px;
+        }
+        .order-badge.Processing  { background: #fff3e0; color: #e65100; }
+        .order-badge.Shipped     { background: #e3f2fd; color: #0277bd; }
+        .order-badge.Delivered   { background: #e8f5e9; color: #2e7d32; }
+        .order-badge.Cancelled   { background: #fdecea; color: #c0392b; }
+    </style>
+</head>
+<body>
+
+<div id="siteHeader"></div>
+
+<div class="container">
+
+    <div class="page-header">
+        <div class="breadcrumb">
+            <a href="index.html">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="dashboard.html">Dashboard</a>
+            <i class="fas fa-chevron-right"></i>
+            My Orders
+        </div>
+        <h1><i class="fas fa-box"></i> My Orders</h1>
+        <p class="subtitle" id="ordersSubtitle">Track and manage all your ShopLane orders.</p>
+    </div>
+
+    <p id="ordersMessage" role="status" aria-live="polite"></p>
+    <div id="ordersContainer">
+        <!-- JS rendered -->
+    </div>
+
+    <div class="nav-links">
+        <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        <a href="index.html" class="shop-btn"><i class="fas fa-store"></i> Continue Shopping</a>
+    </div>
+
+</div>
+
+<div id="siteFooter"></div>
+
+<script src="js/auth.js"></script>
+<script>
+(function () {
+    var API_BASE = 'http://localhost:5000/api';
+
+    function waitForAuth(cb) {
+        if (typeof Auth !== 'undefined') cb();
+        else setTimeout(function () { waitForAuth(cb); }, 50);
+    }
+
+    waitForAuth(function () {
+        if (!Auth.requireAuth()) return;
+
+        var token     = localStorage.getItem('shoplane_token');
+        var container = document.getElementById('ordersContainer');
+        var subtitle  = document.getElementById('ordersSubtitle');
+
+        function statusIcon(s) {
+            if (s === 'Delivered') return 'fa-check-circle';
+            if (s === 'Shipped')   return 'fa-truck';
+            if (s === 'Cancelled') return 'fa-times-circle';
+            return 'fa-spinner fa-spin';
+        }
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, function (character) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+            });
+        }
+
+        function render(orders) {
+            if (subtitle) subtitle.textContent = orders.length + ' order' + (orders.length !== 1 ? 's' : '') + ' placed';
+            container.innerHTML = '';
+
+            if (!orders.length) {
+                container.innerHTML =
+                    '<div class="empty-state">' +
+                    '<i class="fas fa-box-open"></i>' +
+                    '<h3>No orders yet</h3>' +
+                    '<p style="color:#aaa;">Your order history will appear here after you place an order.</p>' +
+                    '<a href="index.html"><i class="fas fa-store"></i> Start Shopping</a>' +
+                    '</div>';
+                return;
+            }
+
+            orders.forEach(function(order) {
+                var status    = order.status || 'Processing';
+                var items     = Array.isArray(order.items) ? order.items : [];
+                var firstItem = items[0];
+                var imgSrc    = firstItem && firstItem.preview ? firstItem.preview : 'https://picsum.photos/seed/order/160/180';
+                var canCancel = status === 'Processing';
+                var activeItems = items.filter(function(item) { return item.status !== 'Cancelled'; });
+                var itemsHtml = items.map(function(item, itemIndex) {
+                    var quantity = Math.max(1, Number(item.qty) || 1);
+                    var price = Number(item.price) || 0;
+                    var meta = 'Qty: ' + quantity + (item.size ? ' · Size ' + escapeHtml(item.size) : '');
+                    var cancelled = item.status === 'Cancelled';
+                    return '<li' + (cancelled ? ' class="order-item-cancelled"' : '') + '>' +
+                        '<img src="' + escapeHtml(item.preview || 'https://picsum.photos/seed/order-item/80/90') + '" alt="">' +
+                        '<span class="order-item-info">' +
+                            '<span class="order-item-name">' + escapeHtml(item.name || 'Product') + '</span>' +
+                            '<span class="order-item-meta">' + (cancelled ? 'Cancelled · ' : '') + meta + '</span>' +
+                        '</span>' +
+                        '<strong class="order-item-total">₹' + (price * quantity).toLocaleString('en-IN') + '</strong>' +
+                        (canCancel && !cancelled
+                            ? '<span class="order-item-actions"><button type="button" class="cancel-item-btn" data-item-index="' + itemIndex + '">Cancel item</button></span>'
+                            : '') +
+                    '</li>';
+                }).join('');
+                var date      = order.createdAt
+                    ? new Date(order.createdAt).toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' })
+                    : (order.date || '');
+
+                var card = document.createElement('div');
+                card.className = 'order-card';
+                card.innerHTML =
+                    '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(firstItem ? firstItem.name : 'Order') + '">' +
+                    '<div class="details">' +
+                        '<h2>' + (items.length ? items.length + ' item' + (items.length !== 1 ? 's' : '') + ' in this order' : 'Order') + '</h2>' +
+                        '<p><i class="fas fa-hashtag"></i> Order ID: <strong>#' + escapeHtml(order.orderId || order._id) + '</strong></p>' +
+                        '<p><i class="fas fa-calendar"></i> Ordered On: ' + escapeHtml(date) + '</p>' +
+                        '<p><i class="fas fa-map-marker-alt"></i> ' + escapeHtml(order.address || 'N/A') + '</p>' +
+                        '<p class="status ' + status.toLowerCase() + '">' +
+                            '<span class="order-badge ' + status + '">' +
+                                '<i class="fas ' + statusIcon(status) + '"></i> ' + status +
+                            '</span>' +
+                        '</p>' +
+                        (items.length
+                            ? '<h3 class="order-items-title">Items in this order</h3><ul class="order-items-list">' + itemsHtml + '</ul>'
+                            : '<p>No item details are available for this order.</p>') +
+                    '</div>' +
+                    '<div class="price-block">' +
+                        '<div class="price">₹' + (Number(order.total) || 0).toLocaleString('en-IN') + '</div>' +
+                        (activeItems.length
+                            ? '<button type="button" class="reorder-btn"><i class="fas fa-redo"></i> Reorder</button>'
+                            : '') +
+                        (canCancel
+                            ? '<button type="button" class="cancel-order-btn"><i class="fas fa-times"></i> Cancel entire order</button>'
+                            : '') +
+                    '</div>';
+                container.appendChild(card);
+
+                var reorderButton = card.querySelector('.reorder-btn');
+                if (reorderButton) reorderButton.addEventListener('click', function () {
+                    var button = this;
+                    button.disabled = true;
+                    var lines = items.filter(function(item) { return item.status !== 'Cancelled'; });
+                    lines.reduce(function (chain, item) {
+                        return chain.then(function () {
+                            return fetch(API_BASE + '/cart', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+                                body: JSON.stringify({
+                                    productId: item.productId,
+                                    name: item.name,
+                                    brand: item.brand || '',
+                                    price: Number(item.price),
+                                    preview: item.preview || '',
+                                    size: item.size || '',
+                                    quantity: Number(item.qty) || 1
+                                })
+                            }).then(function (response) {
+                                return response.json().then(function (data) {
+                                    if (!response.ok || !data.success) throw new Error(data.message || 'Could not reorder this item.');
+                                });
+                            });
+                        });
+                    }, Promise.resolve()).then(function () {
+                        document.getElementById('ordersMessage').textContent = 'Order items added to your cart.';
+                    }).catch(function (error) {
+                        document.getElementById('ordersMessage').textContent = error.message || 'Could not reorder these items.';
+                    }).then(function () {
+                        button.disabled = false;
+                    });
+                });
+
+                function cancelOrderRequest(path, confirmation, button) {
+                    if (!window.confirm(confirmation)) return;
+                    button.disabled = true;
+                    fetch(API_BASE + path, {
+                        method: 'PUT',
+                        headers: { Authorization: 'Bearer ' + token }
+                    }).then(function(response) {
+                        return response.json().then(function(data) {
+                            if (response.status === 401 && window.Auth) Auth.handleUnauthorized();
+                            if (!response.ok || !data.success) {
+                                throw new Error(data.message || 'Could not cancel the order.');
+                            }
+                            return data;
+                        });
+                    }).then(function(data) {
+                        document.getElementById('ordersMessage').textContent = data.message;
+                        loadOrders();
+                    }).catch(function(error) {
+                        document.getElementById('ordersMessage').textContent = error.message || 'Could not cancel the order.';
+                        button.disabled = false;
+                    });
+                }
+
+                card.querySelectorAll('.cancel-item-btn').forEach(function(button) {
+                    button.addEventListener('click', function() {
+                        var item = items[Number(button.getAttribute('data-item-index'))];
+                        var itemName = item ? item.name : 'this item';
+                        var quantity = item ? Math.max(1, Number(item.qty) || 1) : 1;
+                        cancelOrderRequest(
+                            '/orders/' + encodeURIComponent(order._id) + '/items/' +
+                                encodeURIComponent(button.getAttribute('data-item-index')) + '/cancel',
+                            'Cancel ' + itemName + ' (quantity ' + quantity + ')?',
+                            button
+                        );
+                    });
+                });
+
+                var cancelOrderButton = card.querySelector('.cancel-order-btn');
+                if (cancelOrderButton) cancelOrderButton.addEventListener('click', function() {
+                    cancelOrderRequest(
+                        '/orders/' + encodeURIComponent(order._id) + '/cancel',
+                        'Cancel this entire order and all its items?',
+                        cancelOrderButton
+                    );
+                });
+            });
+        }
+
+        function loadOrders() {
+            if (!token) { render([]); return; }
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', API_BASE + '/orders', true);
+            xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState !== 4) return;
+                try {
+                    var data = JSON.parse(xhr.responseText);
+                    if (!data.success) throw new Error(data.message || 'Could not load your orders.');
+                    render(data.orders || []);
+                } catch(e) {
+                    container.textContent = e.message || 'Could not read your orders.';
+                }
+            };
+            xhr.onerror = function() { container.textContent = 'Could not reach the backend to load your orders.'; };
+            xhr.send();
+        }
+
+        loadOrders();
+    });
+})();
+</script>
+<script src="js/i18n.js"></script>
+<script src="js/fragments.js"></script>
+
+<!-- AI Chatbot -->
+<link rel="stylesheet" href="css/chatbot.css">
+<script src="js/chatbot.js"></script>
+
+</body>
+</html>

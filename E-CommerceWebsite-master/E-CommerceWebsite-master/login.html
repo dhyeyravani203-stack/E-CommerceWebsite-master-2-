@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | ShopLane</title>
+
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        .error-msg {
+            background: #fdecea;
+            color: #c0392b;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            margin-bottom: 14px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .error-msg.visible { display: flex; }
+        .success-msg {
+            background: #eafaf1;
+            color: #1e8449;
+            border: 1px solid #a9dfbf;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            margin-bottom: 14px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .success-msg.visible { display: flex; }
+        button[type="submit"]:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="login-box">
+
+        <div class="logo">
+            <a href="index.html"><span>SHOP</span>LANE</a>
+        </div>
+
+        <h2>Welcome Back</h2>
+        <p>Login to continue shopping</p>
+
+        <div class="error-msg" id="loginError">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="loginErrorText"></span>
+        </div>
+
+        <div class="success-msg" id="loginSuccess">
+            <i class="fa-solid fa-circle-check"></i>
+            <span id="loginSuccessText"></span>
+        </div>
+
+        <form id="loginForm" novalidate>
+
+            <div class="input-box">
+                <i class="fa-solid fa-envelope"></i>
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="Email Address"
+                    autocomplete="email"
+                    required>
+            </div>
+
+            <div class="input-box">
+                <i class="fa-solid fa-lock"></i>
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Password"
+                    autocomplete="current-password"
+                    required>
+            </div>
+
+            <button type="submit" id="loginBtn">Login</button>
+
+        </form>
+
+        <div class="links">
+            <a href="forgot-password.html">Forgot Password?</a>
+        </div>
+
+        <div class="signup">
+            Don't have an account?
+            <a href="signup.html">Sign Up</a>
+        </div>
+
+        <div class="back">
+            <a href="index.html">← Back to Home</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/i18n.js"></script>
+<script>
+(function () {
+    // If already logged in, go to dashboard
+    if (Auth.getUser()) {
+        window.location.href = Auth.postLoginRedirect();
+        return;
+    }
+
+    // Show success message if coming from signup
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('session') === 'expired') {
+        showExpiredSessionMessage();
+    }
+    if (params.get('registered') === '1') {
+        var s = document.getElementById('loginSuccess');
+        document.getElementById('loginSuccessText').textContent = 'Account created! Please log in.';
+        s.classList.add('visible');
+    }
+
+    function showExpiredSessionMessage() {
+        var el = document.getElementById('loginError');
+        document.getElementById('loginErrorText').textContent = 'Your session expired. Please log in again to continue.';
+        el.classList.add('visible');
+    }
+
+    function showError(msg) {
+        var el = document.getElementById('loginError');
+        document.getElementById('loginErrorText').textContent = msg;
+        el.classList.add('visible');
+        document.getElementById('loginSuccess').classList.remove('visible');
+    }
+    function hideError() {
+        document.getElementById('loginError').classList.remove('visible');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        hideError();
+
+        var email    = document.getElementById('loginEmail').value.trim();
+        var password = document.getElementById('loginPassword').value.trim();
+        var btn      = document.getElementById('loginBtn');
+
+        btn.disabled = true;
+        btn.textContent = 'Logging in…';
+
+        Auth.login(email, password).then(function(result) {
+            if (!result.success) {
+                showError(result.message || 'Login failed. Please try again.');
+                btn.disabled = false;
+                btn.textContent = 'Login';
+                return;
+            }
+            window.location.href = Auth.postLoginRedirect();
+        });
+    });
+})();
+</script>
+
+</body>
+</html>

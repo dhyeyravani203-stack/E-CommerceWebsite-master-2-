@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | ShopLane</title>
+    <link rel="icon" href="https://yt3.ggpht.com/a/AGF-l78km1YyNXmF0r3-0CycCA0HLA_i6zYn_8NZEg=s900-c-k-c0xffffffff-no-rj-mo">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/checkout.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<div id="siteHeader"></div>
+
+<div class="container">
+
+    <div class="page-header">
+        <div class="breadcrumb"><a href="index.html">Home</a> <i class="fas fa-chevron-right"></i> <a href="cart.html">Cart</a> <i class="fas fa-chevron-right"></i> Checkout</div>
+        <h1><i class="fas fa-credit-card"></i> Checkout</h1>
+        <p>Complete your order securely.</p>
+    </div>
+
+    <div class="row">
+
+        <!-- LEFT: SHIPPING -->
+        <div class="left">
+            <div class="section-title">
+                <i class="fas fa-location-dot"></i>
+                <h2>Shipping Address</h2>
+            </div>
+
+            <div class="form-two">
+                <input type="text" placeholder="First Name">
+                <input type="text" placeholder="Last Name">
+            </div>
+            <input type="email" placeholder="Email Address">
+            <input type="text" placeholder="Mobile Number">
+            <textarea rows="3" placeholder="Complete Address (Street, Area)"></textarea>
+            <div class="form-two">
+                <input type="text" placeholder="City">
+                <input type="text" placeholder="State">
+            </div>
+            <div class="form-two">
+                <input type="text" placeholder="Pincode">
+                <input type="text" placeholder="Country">
+            </div>
+
+            <div class="section-title" style="margin-top:30px;">
+                <i class="fas fa-wallet"></i>
+                <h2>Payment Method</h2>
+            </div>
+            <div class="payment-options">
+                <label class="pay-option selected">
+                    <input type="radio" name="pay" value="COD" checked>
+                    <i class="fas fa-money-bill-wave"></i> Cash on Delivery
+                </label>
+                <label class="pay-option">
+                    <input type="radio" name="pay" value="Net Banking" disabled>
+                    <i class="fas fa-university"></i> Net Banking (Coming soon)
+                </label>
+                <label class="pay-option">
+                    <input type="radio" name="pay" value="Card" disabled>
+                    <i class="fas fa-credit-card"></i> Card (Coming soon)
+                </label>
+                <label class="pay-option">
+                    <input type="radio" name="pay" value="UPI" disabled>
+                    <i class="fas fa-mobile-alt"></i> UPI (Coming soon)
+                </label>
+            </div>
+            <p style="font-size:12px;color:#777;margin:8px 0 0;">Only Cash on Delivery is enabled. The demo does not process online payments.</p>
+        </div>
+
+        <!-- RIGHT: SUMMARY -->
+        <div class="right">
+            <div class="section-title">
+                <i class="fas fa-bag-shopping"></i>
+                <h2>Order Summary</h2>
+            </div>
+
+            <div class="item">
+                <div class="product">
+                    <img src="https://picsum.photos/seed/shirt/55/55" alt="T-Shirt">
+                    <span>Men T-Shirt</span>
+                </div>
+                <strong>₹799</strong>
+            </div>
+            <div class="item">
+                <div class="product">
+                    <img src="https://picsum.photos/seed/watch2/55/55" alt="Smart Watch">
+                    <span>Smart Watch</span>
+                </div>
+                <strong>₹2,499</strong>
+            </div>
+            <div class="item">
+                <span>Delivery</span>
+                <strong>To be confirmed</strong>
+            </div>
+
+            <div class="total">
+                <span>Items total</span>
+                <strong>₹3,298</strong>
+            </div>
+
+            <button id="placeOrderBtn" type="button" disabled>
+                <i class="fas fa-lock"></i> Place Demo Order
+            </button>
+            <div id="checkoutMsg" style="margin-top:12px;font-size:14px;text-align:center;min-height:18px;"></div>
+
+            <div class="features">
+                <div><i class="fas fa-truck-fast"></i><span>Delivery details not configured</span></div>
+                <div><i class="fas fa-rotate-left"></i><span>Returns policy unavailable</span></div>
+                <div><i class="fas fa-money-bill-wave"></i><span>Cash on Delivery only</span></div>
+            </div>
+            <p style="font-size:12px;color:#777;margin-top:10px;">Demo catalog: stock and delivery coverage are not verified. Delivery charges are not included in the items total.</p>
+        </div>
+
+    </div>
+</div>
+
+<div id="siteFooter"></div>
+<script src="js/auth.js"></script>
+<script>
+(function () {
+    var API_BASE = 'http://localhost:5000/api';
+
+    function waitForAuth(cb) {
+        if (typeof Auth !== 'undefined') cb(); else setTimeout(function(){ waitForAuth(cb); }, 50);
+    }
+
+    function showMsg(msg, color) {
+        var el = document.getElementById('checkoutMsg');
+        if (el) { el.textContent = msg; el.style.color = color || '#e74c3c'; }
+    }
+
+    /* ── helpers ── */
+    function getToken() { return localStorage.getItem('shoplane_token') || null; }
+
+    function getSelectedPayment() {
+        var selected = document.querySelector('input[name="pay"]:checked:not(:disabled)');
+        return selected ? selected.value : 'COD';
+    }
+
+    function buildAddress() {
+        var fn  = document.querySelector('input[placeholder="First Name"]').value.trim();
+        var ln  = document.querySelector('input[placeholder="Last Name"]').value.trim();
+        var ad  = document.querySelector('textarea[placeholder="Complete Address (Street, Area)"]').value.trim();
+        var city= document.querySelector('input[placeholder="City"]').value.trim();
+        var st  = document.querySelector('input[placeholder="State"]').value.trim();
+        var pin = document.querySelector('input[placeholder="Pincode"]').value.trim();
+        var country = document.querySelector('input[placeholder="Country"]').value.trim();
+        return [fn + ' ' + ln, ad, city, st, pin, country].filter(Boolean).join(', ');
+    }
+
+    function syncGuestCart() {
+        var guestItems;
+        try {
+            guestItems = JSON.parse(localStorage.getItem('shoplane_guest_cart') || '[]');
+        } catch (error) {
+            return Promise.reject(new Error('Your saved cart could not be read.'));
+        }
+        if (!Array.isArray(guestItems) || !guestItems.length) return Promise.resolve();
+
+        return guestItems.reduce(function (chain, item) {
+            return chain.then(function () {
+                return Auth.api('POST', '/cart', {
+                    productId: item.productId,
+                    name: item.name,
+                    brand: item.brand || '',
+                    price: Number(item.price),
+                    preview: item.preview || '',
+                    size: item.size || '',
+                    quantity: Number(item.qty)
+                }).then(function (response) {
+                    if (!response.data || !response.data.success) {
+                        throw new Error(response.data && response.data.message || 'Could not move your guest cart to your account.');
+                    }
+                });
+            });
+        }, Promise.resolve()).then(function () {
+            localStorage.removeItem('shoplane_guest_cart');
+            document.cookie = 'orderId=0,counter=0; path=/';
+        });
+    }
+
+    /* ── render order summary from backend cart ── */
+    function renderSummary(items) {
+        var container = document.querySelector('.right');
+        if (!container) return;
+
+        /* remove placeholder items */
+        container.querySelectorAll('.item').forEach(function(el){ el.remove(); });
+        var totalEl = container.querySelector('.total');
+
+        var total = 0;
+        var insertBefore = totalEl || container.querySelector('button');
+
+        items.forEach(function(item) {
+            total += item.price * item.qty;
+            var div = document.createElement('div');
+            div.className = 'item';
+            div.innerHTML =
+                '<div class="product">' +
+                    '<img src="' + item.preview + '" alt="' + item.name + '" style="width:55px;height:55px;object-fit:cover;border-radius:6px;">' +
+                    '<span>' + item.name + (item.size ? ' · Size ' + item.size : '') + (item.qty > 1 ? ' ×' + item.qty : '') + '</span>' +
+                '</div>' +
+                '<strong>₹' + (item.price * item.qty) + '</strong>';
+            container.insertBefore(div, insertBefore);
+        });
+
+        /* delivery row */
+        var delivDiv = document.createElement('div');
+        delivDiv.className = 'item';
+        delivDiv.innerHTML = '<span>Delivery</span><strong>To be confirmed</strong>';
+        container.insertBefore(delivDiv, insertBefore);
+
+        if (totalEl) totalEl.innerHTML = '<span>Items total</span><strong>₹' + total + '</strong>';
+    }
+
+    /* ── sync cart summary ── */
+    function loadCartSummary(btn) {
+        var token = getToken();
+        if (!token) return;
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', API_BASE + '/cart', true);
+        xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== 4) return;
+            var data;
+            try {
+                data = JSON.parse(xhr.responseText);
+            } catch (error) {
+                showMsg('The server returned an invalid response while loading your cart.', '#e74c3c');
+                return;
+            }
+            if (xhr.status === 401) {
+                if (window.Auth) Auth.handleUnauthorized();
+                showMsg('Your session expired. Please log in again.', '#e74c3c');
+                return;
+            }
+            if (xhr.status === 503) {
+                showMsg(data.message || 'The database is unavailable. Please try again shortly.', '#e74c3c');
+                return;
+            }
+            if (xhr.status < 200 || xhr.status >= 300 || !data.success) {
+                showMsg(data.message || 'Could not load your account cart.', '#e74c3c');
+                return;
+            }
+            if (data.items && data.items.length) {
+                renderSummary(data.items);
+                btn.disabled = false;
+            } else {
+                var container = document.querySelector('.right');
+                if (container) {
+                    container.querySelectorAll('.item').forEach(function(el){ el.remove(); });
+                    var totalEl = container.querySelector('.total');
+                    if (totalEl) totalEl.innerHTML = '<span>Total</span><strong>₹0</strong>';
+                    var warn = document.createElement('p');
+                    warn.style.cssText = 'color:#e74c3c;font-size:14px;text-align:center;margin:12px 0;';
+                    warn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Your cart is empty. <a href="index.html">Add items first</a>.';
+                    container.insertBefore(warn, container.querySelector('button'));
+                }
+                btn.disabled = true;
+            }
+        };
+        xhr.onerror = function() {
+            showMsg('Could not reach the backend to load your cart.', '#e74c3c');
+        };
+        xhr.send();
+    }
+
+    waitForAuth(function () {
+        if (!Auth.requireAuth()) return;
+
+        /* Pre-fill form */
+        var user = Auth.getUser();
+        if (user) {
+            var nameParts = (user.name || '').split(' ');
+            var fn = document.querySelector('input[placeholder="First Name"]');
+            var ln = document.querySelector('input[placeholder="Last Name"]');
+            var em = document.querySelector('input[placeholder="Email Address"]');
+            var mo = document.querySelector('input[placeholder="Mobile Number"]');
+            var ad = document.querySelector('textarea[placeholder="Complete Address (Street, Area)"]');
+            if (fn) fn.value = nameParts[0] || '';
+            if (ln) ln.value = nameParts.slice(1).join(' ') || '';
+            if (em) em.value = user.email   || '';
+            if (mo) mo.value = user.mobile  || '';
+            if (ad) ad.value = user.address || '';
+        }
+
+        /* ── Place Order button ── */
+        var btn = document.getElementById('placeOrderBtn');
+        if (!btn) return;
+        btn.disabled = true;
+
+        syncGuestCart().then(function () {
+            loadCartSummary(btn);
+        }).catch(function (error) {
+            showMsg(error.message, '#e74c3c');
+        });
+
+        btn.addEventListener('click', function() {
+            if (btn.disabled) {
+                showMsg('Your cart is not ready yet. Please wait and try again.', '#e74c3c');
+                return;
+            }
+            var email = document.querySelector('input[placeholder="Email Address"]').value.trim();
+            var mobile = document.querySelector('input[placeholder="Mobile Number"]').value.trim();
+            var city = document.querySelector('input[placeholder="City"]').value.trim();
+            var state = document.querySelector('input[placeholder="State"]').value.trim();
+            var pin = document.querySelector('input[placeholder="Pincode"]').value.trim();
+            var country = document.querySelector('input[placeholder="Country"]').value.trim();
+            var address = buildAddress();
+            var required = [
+                document.querySelector('input[placeholder="First Name"]').value.trim(),
+                document.querySelector('input[placeholder="Last Name"]').value.trim(),
+                email, mobile,
+                document.querySelector('textarea[placeholder="Complete Address (Street, Area)"]').value.trim(),
+                city, state, pin, country
+            ];
+            if (required.some(function (value) { return !value; })) {
+                showMsg('Please complete all shipping and contact fields.', '#e74c3c'); return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showMsg('Please enter a valid email address.', '#e74c3c'); return;
+            }
+            if (!/^(?:\+91[\s-]?)?[6-9]\d{9}$/.test(mobile.replace(/\s+/g, ''))) {
+                showMsg('Please enter a valid 10-digit Indian mobile number.', '#e74c3c'); return;
+            }
+            if (!/^\d{6}$/.test(pin)) {
+                showMsg('Please enter a valid 6-digit pincode.', '#e74c3c'); return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Placing Order…';
+            showMsg('', '');
+
+            var token = getToken();
+            if (!token) { showMsg('Please log in first.', '#e74c3c'); btn.disabled = false; return; }
+
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', API_BASE + '/orders', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState !== 4) return;
+                var data;
+                try { data = JSON.parse(xhr.responseText); } catch(e) { data = {}; }
+
+                if (xhr.status === 401) {
+                    if (window.Auth) Auth.handleUnauthorized();
+                    showMsg('Your session expired. Please log in again.', '#e74c3c');
+                    return;
+                }
+                if (data.success) {
+                    /* save order info for success page */
+                    try { sessionStorage.setItem('shoplane_last_order', JSON.stringify({ orderId: data.order.orderId, address: address })); } catch(e) {}
+                    /* clear cookie cart too */
+                    document.cookie = 'orderId=0,counter=0; path=/';
+                    window.location.href = 'order-success.html';
+                } else {
+                    showMsg(data.message || 'Failed to place order. Is your cart empty?', '#e74c3c');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-lock"></i> Place Demo Order';
+                    if (xhr.status === 409) loadCartSummary(btn);
+                }
+            };
+            xhr.onerror = function() {
+                showMsg('Network error. Make sure the backend is running.', '#e74c3c');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-lock"></i> Place Demo Order';
+            };
+            xhr.send(JSON.stringify({ address: address, paymentMethod: getSelectedPayment() }));
+        });
+    });
+})();
+</script>
+<script src="js/i18n.js"></script>
+<script src="js/fragments.js"></script>
+<script>
+    // Highlight selected payment option
+    document.querySelectorAll('input[name="pay"]').forEach(function(input) {
+        input.addEventListener('change', function() {
+            document.querySelectorAll('.pay-option').forEach(function(option) {
+                option.classList.toggle('selected', option.querySelector('input').checked);
+            });
+        });
+    });
+</script>
+
+<!-- AI Chatbot -->
+<link rel="stylesheet" href="css/chatbot.css">
+<script src="js/chatbot.js"></script>
+
+</body>
+</html>

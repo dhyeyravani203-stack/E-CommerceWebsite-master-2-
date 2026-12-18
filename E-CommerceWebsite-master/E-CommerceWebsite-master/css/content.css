@@ -1,0 +1,195 @@
+/* ==========================================
+        SHOPLANE PRODUCT SECTION
+========================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+body,input,button,textarea,select,h1,h2,h3,h4,h5,h6,p,a,span,div{
+    font-family:'Lato',sans-serif;
+}
+
+body{
+    background:#f5f5f5;
+    color:#1d1d1d;
+}
+
+/* Section Heading */
+
+h1{
+    width:94%;
+    max-width:1300px;
+    margin:auto;
+    padding:60px 0 35px;
+    font-size:46px;
+    font-weight:300;
+    letter-spacing:.5px;
+    color:#1d1d1d;
+    text-transform:capitalize;
+}
+
+/* Product Grid */
+
+#containerClothing,
+#containerAccessories{
+    width:94%;
+    max-width:1300px;
+    margin:auto;
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:35px 22px;
+    padding-bottom:60px;
+}
+
+/* Product Card */
+
+#box{
+    background:#fff;
+    border:1px solid #ececec;
+    border-radius:5px;
+    overflow:hidden;
+    box-shadow:0 1px 5px rgba(0,0,0,.06);
+    transition:.25s;
+}
+
+#box:hover{
+    box-shadow:0 4px 12px rgba(0,0,0,.10);
+}
+
+/* Product Link */
+
+#box a{
+    text-decoration:none;
+    color:#1d1d1d;
+}
+
+/* Product Image */
+
+#containerClothing img,
+#containerAccessories img{
+    width:100%;
+    height:320px;
+    object-fit:contain;
+    background:#fff;
+    padding:18px;
+    display:block;
+    transition:.3s;
+}
+
+#box:hover img{
+    transform:scale(1.03);
+}
+
+/* Product Details */
+
+#details{
+    padding:16px 18px 20px;
+}
+
+#details h3{
+    font-size:17px;
+    font-weight:400;
+    color:#1d1d1d;
+    line-height:1.5;
+    margin-bottom:8px;
+    height:52px;
+    overflow:hidden;
+}
+
+#details h4{
+    font-size:15px;
+    font-weight:400;
+    color:#666;
+    margin-bottom:12px;
+}
+
+#details h2{
+    font-size:22px;
+    font-weight:700;
+    color:rgb(3,122,122);
+}
+
+/* Responsive */
+
+@media(max-width:1200px){
+
+#containerClothing,
+#containerAccessories{
+    grid-template-columns:repeat(4,1fr);
+}
+
+}
+
+@media(max-width:992px){
+
+h1{
+    font-size:38px;
+}
+
+#containerClothing,
+#containerAccessories{
+    grid-template-columns:repeat(3,1fr);
+}
+
+}
+
+@media(max-width:768px){
+
+h1{
+    width:95%;
+    font-size:32px;
+    padding:45px 0 25px;
+}
+
+#containerClothing,
+#containerAccessories{
+    width:95%;
+    grid-template-columns:repeat(2,1fr);
+    gap:25px 18px;
+}
+
+#containerClothing img,
+#containerAccessories img{
+    height:260px;
+    padding:15px;
+}
+
+}
+
+@media(max-width:500px){
+
+h1{
+    font-size:28px;
+}
+
+#containerClothing,
+#containerAccessories{
+    gap:20px 15px;
+}
+
+#containerClothing img,
+#containerAccessories img{
+    height:210px;
+    padding:12px;
+}
+
+#details{
+    padding:14px;
+}
+
+#details h3{
+    font-size:15px;
+    height:auto;
+}
+
+#details h4{
+    font-size:14px;
+}
+
+#details h2{
+    font-size:19px;
+}
+
+}

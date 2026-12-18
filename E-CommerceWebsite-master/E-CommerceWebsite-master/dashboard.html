@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | ShopLane</title>
+    <link rel="icon" href="https://yt3.ggpht.com/a/AGF-l78km1YyNXmF0r3-0CycCA0HLA_i6zYn_8NZEg=s900-c-k-c0xffffffff-no-rj-mo">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<div id="siteHeader"></div>
+
+<div class="page-wrap">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo"><span>SHOP</span>LANE</div>
+        <nav>
+            <ul>
+                <li class="active"><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="profile.html"><i class="fas fa-user"></i> My Profile</a></li>
+                <li><a href="orders.html"><i class="fas fa-box"></i> My Orders</a></li>
+                <li><a href="wishlist.html"><i class="fas fa-heart"></i> Wishlist</a></li>
+                <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+                <li><a href="checkout.html"><i class="fas fa-credit-card"></i> Checkout</a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="index.html"><i class="fas fa-store"></i> Back to Shop</a></li>
+                <li class="logout"><a href="#" onclick="if(typeof Auth!=='undefined'){Auth.logout();}else{window.location.href='login.html';}return false;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+        <div class="page-header">
+            <div>
+                <h1>Welcome back, <span id="dashboardName">there</span> <span class="wave">👋</span></h1>
+                <p class="subtitle" id="dashboardSubtitle">Manage your ShopLane account from one place.</p>
+                <p style="font-size:13px;color:#aaa;margin:4px 0 0;" id="dashboardMemberSince"></p>
+            </div>
+        </div>
+
+        <!-- STAT CARDS -->
+        <div class="stat-grid">
+            <a href="orders.html" class="stat-card">
+                <div class="stat-icon teal"><i class="fas fa-box"></i></div>
+                <div class="stat-info">
+                    <span>Total Orders</span>
+                    <strong id="orderCount">0</strong>
+                </div>
+            </a>
+            <a href="wishlist.html" class="stat-card">
+                <div class="stat-icon pink"><i class="fas fa-heart"></i></div>
+                <div class="stat-info">
+                    <span>Wishlist Items</span>
+                    <strong id="wishlistCount">0</strong>
+                </div>
+            </a>
+            <a href="cart.html" class="stat-card">
+                <div class="stat-icon orange"><i class="fas fa-shopping-cart"></i></div>
+                <div class="stat-info">
+                    <span>Cart Items</span>
+                    <strong id="cartCount">0</strong>
+                </div>
+            </a>
+            <a href="profile.html" class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-user"></i></div>
+                <div class="stat-info">
+                    <span>Profile</span>
+                    <strong>Active</strong>
+                </div>
+            </a>
+        </div>
+
+        <!-- RECENT ORDERS TABLE -->
+        <div class="section-title-bar">
+            <i class="fas fa-clock"></i> Recent Orders
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Product</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTableBody">
+                    <tr>
+                        <td colspan="5" style="text-align:center;color:#aaa;padding:24px;">Loading your orders…</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+
+<div id="siteFooter"></div>
+
+<script src="js/auth.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/fragments.js"></script>
+<script src="js/dashboard.js"></script>
+
+<!-- AI Chatbot -->
+<link rel="stylesheet" href="css/chatbot.css">
+<script src="js/chatbot.js"></script>
+
+</body>
+</html>

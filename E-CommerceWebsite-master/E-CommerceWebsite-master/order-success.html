@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Successful | ShopLane</title>
+    <link rel="icon" href="https://yt3.ggpht.com/a/AGF-l78km1YyNXmF0r3-0CycCA0HLA_i6zYn_8NZEg=s900-c-k-c0xffffffff-no-rj-mo">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/order-success.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<div id="siteHeader"></div>
+
+<div class="success-container">
+    <div class="success-card">
+
+        <div class="check">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+
+        <h1>Demo Order Recorded</h1>
+
+        <p>
+            Thank you for shopping with <strong>ShopLane</strong>.<br>
+            Your order was recorded by this demo. Fulfillment and delivery are not configured.
+        </p>
+
+        <div class="order-info">
+            <div>
+                <span><i class="fas fa-hashtag"></i> Order ID</span>
+                <strong id="order-success-id">—</strong>
+            </div>
+            <div>
+                <span><i class="fas fa-truck"></i> Estimated Delivery</span>
+                <strong>Unavailable in this demo</strong>
+            </div>
+            <div>
+                <span><i class="fas fa-map-marker-alt"></i> Ship To</span>
+                <strong id="order-success-address">—</strong>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <a href="index.html" class="btn home"><i class="fas fa-store"></i> Continue Shopping</a>
+            <a href="dashboard.html" class="btn dashboard"><i class="fas fa-home"></i> View Dashboard</a>
+        </div>
+
+    </div>
+</div>
+
+<div id="siteFooter"></div>
+<script src="js/auth.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/fragments.js"></script>
+<script>
+/* Show real order details from sessionStorage (set by checkout.html) */
+(function () {
+    try {
+        var order = JSON.parse(sessionStorage.getItem('shoplane_last_order') || '{}');
+        if (order.orderId) {
+            var idEl = document.getElementById('order-success-id');
+            if (idEl) idEl.textContent = '#' + order.orderId;
+        }
+        if (order.address) {
+            var adEl = document.getElementById('order-success-address');
+            if (adEl) adEl.textContent = order.address;
+        } else {
+            document.querySelector('.success-card h1').textContent = 'Order details unavailable';
+            document.querySelector('.success-card > p').textContent =
+                'No completed order was found for this browser session. Check My Orders before placing another order.';
+            document.querySelector('.order-info').style.display = 'none';
+        }
+    } catch(e) {}
+})();
+</script>
+
+<!-- AI Chatbot -->
+<link rel="stylesheet" href="css/chatbot.css">
+<script src="js/chatbot.js"></script>
+
+</body>
+</html>

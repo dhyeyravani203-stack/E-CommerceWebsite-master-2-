@@ -1,0 +1,239 @@
+/* ==========================================
+            SHOPLANE SIGNUP PAGE
+========================================== */
+
+@import url('theme.css');
+
+body{
+    background:var(--color-bg);
+    color:var(--color-text);
+}
+
+/* Main Container */
+
+.container{
+    width:94%;
+    max-width:1300px;
+    min-height:100vh;
+    margin:auto;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:var(--header-height) 0 70px;
+}
+
+/* Signup Card */
+
+.signup-box{
+    width:520px;
+    background:var(--color-surface);
+    border:1px solid var(--color-border);
+    border-radius:var(--radius-md);
+    padding:45px;
+    box-shadow:var(--shadow-card);
+}
+
+/* Logo */
+
+.logo{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.logo a{
+    text-decoration:none;
+    color:var(--color-text);
+    font-size:42px;
+    letter-spacing:1px;
+}
+
+.logo span{
+    font-weight:900;
+}
+
+/* Heading */
+
+.signup-box h2{
+    text-align:center;
+    font-size:36px;
+    font-weight:300;
+    margin-bottom:10px;
+    color:var(--color-text);
+}
+
+.signup-box p{
+    text-align:center;
+    color:var(--color-text-light);
+    font-size:16px;
+    margin-bottom:35px;
+    line-height:26px;
+}
+
+/* Divider */
+
+.divider{
+    height:1px;
+    background:var(--color-border);
+    margin-bottom:30px;
+}
+
+/* Input Fields */
+
+.input-box{
+    position:relative;
+    margin-bottom:22px;
+}
+
+.input-box i{
+    position:absolute;
+    left:18px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--color-primary);
+    font-size:17px;
+}
+
+.input-box input{
+    width:100%;
+    height:52px;
+    padding-left:52px;
+    border:1px solid var(--color-border-input);
+    border-radius:var(--radius-sm);
+    background:var(--color-surface);
+    outline:none;
+    font-size:15px;
+    transition:.25s;
+}
+
+.input-box input:focus{
+    border-color:var(--color-primary);
+    box-shadow:0 0 0 2px var(--color-primary-light);
+}
+
+/* Button */
+
+button{
+    width:100%;
+    height:52px;
+    border:none;
+    border-radius:var(--radius-sm);
+    background:var(--color-primary);
+    color:#fff;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.25s;
+}
+
+button:hover{
+    background:var(--color-primary-dark);
+}
+
+/* Bottom Links */
+
+.login,
+.back{
+    text-align:center;
+    margin-top:22px;
+    font-size:15px;
+    color:var(--color-text-muted);
+}
+
+.login a,
+.back a{
+    color:var(--color-primary);
+    text-decoration:none;
+    font-weight:600;
+}
+
+.login a:hover,
+.back a:hover{
+    text-decoration:underline;
+}
+
+/* Optional Info Box */
+
+.info-box{
+    margin-top:30px;
+    padding:16px 20px;
+    background:#fafafa;
+    border:1px solid #ececec;
+    border-radius:4px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.info-box i{
+    color:rgb(3,122,122);
+    font-size:22px;
+}
+
+.info-box p{
+    margin:0;
+    text-align:left;
+    font-size:14px;
+    line-height:22px;
+    color:#666;
+}
+
+/* Responsive */
+
+@media(max-width:700px){
+
+.container{
+    width:95%;
+    padding-top:90px;
+}
+
+.signup-box{
+    width:100%;
+    padding:35px 25px;
+}
+
+.logo a{
+    font-size:36px;
+}
+
+.signup-box h2{
+    font-size:30px;
+}
+
+.signup-box p{
+    font-size:15px;
+}
+
+.info-box{
+    flex-direction:column;
+    text-align:center;
+}
+
+.info-box p{
+    text-align:center;
+}
+
+}
+
+@media(max-width:450px){
+
+.signup-box{
+    padding:28px 20px;
+}
+
+.logo a{
+    font-size:32px;
+}
+
+.signup-box h2{
+    font-size:26px;
+}
+
+.input-box input{
+    height:50px;
+}
+
+button{
+    height:50px;
+}
+
+}
